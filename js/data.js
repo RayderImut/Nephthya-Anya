@@ -20,49 +20,124 @@ window.NEPHTHYA_DATA = {
 
     videos: [
         {
-            id: "4CT8gDHyxZQ",
-            url: "https://www.youtube.com/live/4CT8gDHyxZQ",
+            id: "VIXQrJKg1NY",
+            url: "https://www.youtube.com/watch?v=VIXQrJKg1NY",
+            category: "streams",
+            badge: { en: "LATEST", id: "TERBARU" },
+            title: {
+                en: "Where Winds Meet │ Weekly Yuk!",
+                id: "Where Winds Meet │ Weekly Yuk!"
+            },
+            description: {
+                en: "Latest Where Winds Meet weekly dungeon clears and co-op action (Dec 14, 2026).",
+                id: "Livestream terbaru mabar weekly dungeon & aksi seru di Where Winds Meet (14 Des 2026)."
+            },
+            game: "2026-12-14 · Where Winds Meet"
+        },
+        {
+            id: "O4YOg6__9ZY",
+            url: "https://www.youtube.com/watch?v=O4YOg6__9ZY",
             category: "streams",
             badge: { en: "STREAM", id: "STREAM" },
             title: {
-                en: "HOK: My Cute Act While Playing Game",
-                id: "HOK: Akting Imut Sambil Push Rank"
+                en: "Where Winds Meet │ Weekly Adventure & Support",
+                id: "Where Winds Meet │ Weekly Yuk (Support & Buff)"
             },
             description: {
-                en: "Chaotic Honor of Kings gameplay with a playful persona switch.",
-                id: "Keseruan bermain Honor of Kings dengan tingkah imut dan penuh kekacauan."
+                en: "Wuxia open-world weekly quests, team buffs, and chaotic battles (Dec 7, 2026).",
+                id: "Eksplorasi wuxia, bantu buff tim, dan pertarungan seru bersama Mummy (7 Des 2026)."
             },
-            game: "Honor of Kings"
+            game: "2026-12-07 · Where Winds Meet"
         },
         {
-            id: "JxPI0Ak5uZk",
-            url: "https://www.youtube.com/live/JxPI0Ak5uZk",
-            category: "streams",
-            badge: { en: "REVIEW", id: "REVIEW" },
+            id: "DgJOSenyStI",
+            url: "https://www.youtube.com/watch?v=DgJOSenyStI",
+            category: "intro",
+            badge: { en: "FREETALK", id: "FREETALK" },
             title: {
-                en: "Review Time: What's in Your Bag? Part 2",
-                id: "Review Time: Ada Apa di Dalam Tas Mummy? Part 2"
+                en: "Freetalk │ Wih Udah Desember Aja Nih",
+                id: "Freetalk │ Wih Udah Desember Aja Nih"
             },
             description: {
-                en: "Inspecting community submissions and rating what Mummy carries daily.",
-                id: "Mengintip isi tas para Mummy bersama-sama dengan reaksi kocak."
+                en: "Cozy December chatting stream catching up with Mummy (Dec 3, 2026).",
+                id: "Obrolan santai awal Desember dan cerita keseharian bersama para Mummy (3 Des 2026)."
             },
-            game: "Community Review"
+            game: "2026-12-03 · Freetalk"
         },
         {
-            id: "AM6Kk2bt0yY",
-            url: "https://www.youtube.com/live/AM6Kk2bt0yY",
+            id: "KmtePjylx94",
+            url: "https://www.youtube.com/watch?v=KmtePjylx94",
             category: "streams",
-            badge: { en: "STREAM", id: "STREAM" },
+            badge: { en: "CO-OP", id: "MABAR" },
             title: {
-                en: "Where Winds Meet: Explore the New Map",
-                id: "Where Winds Meet: Menjelajah Map Baru"
+                en: "Raft │ Ocean Adventure Together",
+                id: "Raft │ Berpetualang di Laut Bersama Bebeb-bebeb Ku"
             },
             description: {
-                en: "Wuxia open-world exploration, missions, and boss encounters.",
-                id: "Petualangan dunia wuxia, menyelesaikan misi, dan eksplorasi wilayah baru."
+                en: "Chaotic ocean survival co-op sailing and building on Raft (Dec 3, 2026).",
+                id: "Petualangan survival laut penuh kekacauan dan tawa di Raft (3 Des 2026)."
             },
-            game: "Where Winds Meet"
+            game: "2026-12-03 · Raft"
+        },
+        {
+            id: "h81YETZBNf0",
+            url: "https://www.youtube.com/watch?v=h81YETZBNf0",
+            category: "streams",
+            badge: { en: "HORROR", id: "HOROR" },
+            title: {
+                en: "DEVOUR │ Testing Courage Against the Ghosts",
+                id: "DEVOUR │ Uji Nyali, Apa Nyali Hantunya yang Diuji?"
+            },
+            description: {
+                en: "Co-op horror survival filled with screams and unexpected comedy (Nov 13, 2026).",
+                id: "Mabar horor uji nyali penuh teriakan dan momen kocak tak terduga (13 Nov 2026)."
+            },
+            game: "2026-11-13 · DEVOUR"
+        },
+        {
+            id: "6adOjyng4fA",
+            url: "https://www.youtube.com/watch?v=6adOjyng4fA",
+            category: "music",
+            badge: { en: "KARAOKE", id: "KARAOKE" },
+            title: {
+                en: "Karaoke │ Saturday Night Singing Together",
+                id: "Karaoke │ Malming Sendirian Ya? Sini Aku Temenin Nyanyi"
+            },
+            description: {
+                en: "Latest Saturday night karaoke session keeping Mummy company (Nov 7, 2026).",
+                id: "Sesi karaoke malam Minggu terbaru menemani para Mummy dengan lagu pilihan (7 Nov 2026)."
+            },
+            game: "2026-11-07 · Karaoke"
+        },
+        {
+            id: "CSXqVb9A5NI",
+            url: "https://www.youtube.com/watch?v=CSXqVb9A5NI",
+            category: "streams",
+            badge: { en: "RANKED", id: "RANKED" },
+            title: {
+                en: "Honor of Kings │ Push Rank Session",
+                id: "Honor of Kings │ Push Rank Bareng Nephthya"
+            },
+            description: {
+                en: "Competitive Honor of Kings ranked matches and clutch moments (Nov 4, 2026).",
+                id: "Sesi push rank Honor of Kings penuh aksi dan momen clutch seru (4 Nov 2026)."
+            },
+            game: "2026-11-04 · Honor of Kings"
+        },
+        {
+            id: "bU865hioO7I",
+            url: "https://www.youtube.com/watch?v=bU865hioO7I",
+            category: "music",
+            badge: { en: "KARAOKE", id: "KARAOKE" },
+            title: {
+                en: "Karaoke │ Idol Looking for a Stage",
+                id: "Karaoke │ Idol Mencari Panggung"
+            },
+            description: {
+                en: "Live singing stream packed with anime hits, ballads, and banter (Oct 20, 2026).",
+                id: "Sesi menyanyi santai penuh lagu favorit dan interaksi hangat bersama chat (20 Okt 2026)."
+            },
+            game: "2026-10-20 · Karaoke"
         },
         {
             id: "88yUcBrGaW4",
@@ -80,19 +155,34 @@ window.NEPHTHYA_DATA = {
             game: "Vocal Cover"
         },
         {
-            id: "bU865hioO7I",
-            url: "https://www.youtube.com/watch?v=bU865hioO7I",
-            category: "music",
-            badge: { en: "KARAOKE", id: "KARAOKE" },
+            id: "05umKzsJV48",
+            url: "https://www.youtube.com/watch?v=05umKzsJV48",
+            category: "intro",
+            badge: { en: "FREETALK", id: "FREETALK" },
             title: {
-                en: "Karaoke: Idol Looking for a Stage",
-                id: "Karaoke: Idol Mencari Panggung"
+                en: "Freetalk │ Chill Chat While Working",
+                id: "Freetalk │ Sambil Kerja"
             },
             description: {
-                en: "Live singing session filled with anime hits, ballads, and banter.",
-                id: "Sesi menyanyi santai penuh lagu favorit dan interaksi hangat bersama chat."
+                en: "Relaxed work-along freetalk stream with Nephthya (Nov 10, 2026).",
+                id: "Obrolan santai menemani kerja atau nugas bareng Nephthya (10 Nov 2026)."
             },
-            game: "Singing Stream"
+            game: "2026-11-10 · Freetalk"
+        },
+        {
+            id: "JxPI0Ak5uZk",
+            url: "https://www.youtube.com/live/JxPI0Ak5uZk",
+            category: "streams",
+            badge: { en: "REVIEW", id: "REVIEW" },
+            title: {
+                en: "Review Time │ What's in Your Bag? Part 2",
+                id: "Review Time │ Ada Apa di Dalam Tas Mummy? Part 2"
+            },
+            description: {
+                en: "Inspecting community submissions and rating what Mummy carries daily.",
+                id: "Mengintip isi tas para Mummy bersama-sama dengan reaksi kocak."
+            },
+            game: "Community Review"
         },
         {
             id: "6-301VTD3-s",
@@ -100,59 +190,14 @@ window.NEPHTHYA_DATA = {
             category: "intro",
             badge: { en: "INTRO", id: "INTRO" },
             title: {
-                en: "Self-Introduction: VTuber Q&A with Nephthya",
-                id: "Perkenalan Diri: VTuber Q&A Bersama Nephthya"
+                en: "Self-Introduction │ VTuber Q&A with Nephthya",
+                id: "Perkenalan Diri │ VTuber Q&A Bersama Nephthya"
             },
             description: {
                 en: "Quick Q&A covering Nephthya's favorites, skills, fears, and dreams.",
                 id: "Tanya-jawab singkat tentang hal favorit, bakat, ketakutan, dan mimpi Nephthya."
             },
             game: "Introduction"
-        },
-        {
-            id: "VIXQrJKg1NY",
-            url: "https://www.youtube.com/watch?v=VIXQrJKg1NY",
-            category: "streams",
-            badge: { en: "STREAM", id: "STREAM" },
-            title: {
-                en: "Where Winds Meet: Weekly Runs",
-                id: "Where Winds Meet: Weekly Yuk!"
-            },
-            description: {
-                en: "Weekly dungeon clears and co-op action in Where Winds Meet.",
-                id: "Mabar weekly dungeon dan pertarungan seru di Where Winds Meet."
-            },
-            game: "Where Winds Meet"
-        },
-        {
-            id: "h81YETZBNf0",
-            url: "https://www.youtube.com/watch?v=h81YETZBNf0",
-            category: "streams",
-            badge: { en: "HORROR", id: "HOROR" },
-            title: {
-                en: "DEVOUR: Testing Courage Against the Ghosts",
-                id: "DEVOUR: Uji Nyali, Apa Nyali Hantunya yang Diuji?"
-            },
-            description: {
-                en: "Chaotic co-op horror survival filled with screams and laughs.",
-                id: "Main horor co-op penuh teriakan dan momen kocak tak terduga."
-            },
-            game: "DEVOUR"
-        },
-        {
-            id: "DgJOSenyStI",
-            url: "https://www.youtube.com/watch?v=DgJOSenyStI",
-            category: "intro",
-            badge: { en: "FREETALK", id: "FREETALK" },
-            title: {
-                en: "Freetalk: Cozy Chat & Year-End Stories",
-                id: "Freetalk: Wih Udah Desember Aja Nih"
-            },
-            description: {
-                en: "Laid-back chatting stream catching up with Mummy.",
-                id: "Obrolan santai dan cerita keseharian bersama para Mummy."
-            },
-            game: "Zatsudan"
         }
     ],
 

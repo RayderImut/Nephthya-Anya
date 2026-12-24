@@ -1,0 +1,9 @@
+{
+  "install": "command -v python3 >/dev/null && command -v node >/dev/null && test -f index.html && test -f css/style.css && test -f js/script.js && node --check js/script.js && echo 'Environment ready (static site, no package install required).'",
+  "terminals": [
+    {
+      "name": "dev-server",
+      "command": "python3 -m http.server 8000"
+    }
+  ]
+}

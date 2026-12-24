@@ -392,6 +392,19 @@
         return merged;
     }
 
+    const communityStatEl = document.getElementById("communityStatVal");
+    let syncedSubscriberLabel = "";
+
+    function applySubscriberCount(rawCount) {
+        if (!rawCount || typeof rawCount !== "string") return;
+        const clean = rawCount.trim();
+        if (!clean) return;
+        syncedSubscriberLabel = `${clean} Mummy`;
+        if (DATA.i18n.en) DATA.i18n.en["hero.statFansVal"] = syncedSubscriberLabel;
+        if (DATA.i18n.id) DATA.i18n.id["hero.statFansVal"] = syncedSubscriberLabel;
+        if (communityStatEl) communityStatEl.textContent = syncedSubscriberLabel;
+    }
+
     async function syncLatestYouTubeVideos() {
         let syncedFromFile = [];
         let channelId = "";
@@ -401,6 +414,9 @@
             if (res.ok) {
                 const payload = await res.json();
                 channelId = (payload && payload.channelId) || "";
+                if (payload && payload.subscriberCount) {
+                    applySubscriberCount(payload.subscriberCount);
+                }
                 if (Array.isArray(payload && payload.videos) && payload.videos.length > 0) {
                     syncedFromFile = payload.videos;
                     activeVideos = mergeVideos(syncedFromFile);

@@ -31,19 +31,33 @@ jobs:
               existing = {"channelHandle": HANDLE, "channelId": "", "videos": []}
 
           channel_id = existing.get("channelId", "").strip()
+          subscriber_count = existing.get("subscriberCount", "4.3K+").strip()
 
-          # Auto-discover UC... Channel ID from YouTube handle page if not yet stored
-          if not channel_id:
+          # Always fetch handle page to update live public subscriber count (and resolve channel ID if needed)
+          try:
               req = urllib.request.Request(
                   f"https://www.youtube.com/@{HANDLE}",
-                  headers={"User-Agent": "Mozilla/5.0"}
+                  headers={"User-Agent": "Mozilla/5.0", "Accept-Language": "en-US,en;q=0.9"}
               )
               html = urllib.request.urlopen(req, timeout=20).read().decode("utf-8", errors="ignore")
-              m = re.search(r'"externalId"\s*:\s*"(UC[a-zA-Z0-9_-]{22})"', html) or \
-                  re.search(r'channel_id=(UC[a-zA-Z0-9_-]{22})', html)
-              if not m:
-                  raise RuntimeError("Could not resolve YouTube channel ID automatically.")
-              channel_id = m.group(1)
+              if not channel_id:
+                  m = re.search(r'"externalId"\s*:\s*"(UC[a-zA-Z0-9_-]{22})"', html) or \
+                      re.search(r'channel_id=(UC[a-zA-Z0-9_-]{22})', html)
+                  if m:
+                      channel_id = m.group(1)
+              sub_match = (
+                  re.search(r'"subscriberCountText"\s*:\s*\{"accessibility":\{"accessibilityData":\{"label":"([\d.,]+\s*[KMB]?)\s+subscribers"', html, re.I)
+                  or re.search(r'"simpleText"\s*:\s*"([\d.,]+\s*[KMB]?)\s+subscribers"', html, re.I)
+                  or re.search(r'"content"\s*:\s*"([\d.,]+\s*[KMB]?)\s+subscribers"', html, re.I)
+              )
+              if sub_match:
+                  raw_count = sub_match.group(1).replace(" ", "")
+                  subscriber_count = raw_count if raw_count.endswith("+") else f"{raw_count}+"
+          except Exception as exc:
+              print(f"Warning: could not fetch channel metadata: {exc}")
+
+          if not channel_id:
+              raise RuntimeError("Could not resolve YouTube channel ID automatically.")
 
           rss_url = f"https://www.youtube.com/feeds/videos.xml?channel_id={channel_id}"
           req = urllib.request.Request(rss_url, headers={"User-Agent": "Mozilla/5.0"})
@@ -91,13 +105,14 @@ jobs:
           out = {
               "channelHandle": HANDLE,
               "channelId": channel_id,
+              "subscriberCount": subscriber_count,
               "updatedAt": datetime.now(timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ"),
               "videos": synced
           }
           with open(DATA_PATH, "w", encoding="utf-8") as f:
               json.dump(out, f, ensure_ascii=False, indent=2)
               f.write("\n")
-          print(f"Synced {len(synced)} videos for channel {channel_id}")
+          print(f"Synced {len(synced)} videos & subscriberCount={subscriber_count} for {channel_id}")
           EOF
 
       - name: Commit and push updated data/videos.json if changed

@@ -57,12 +57,12 @@
    THEME 2: DIVINE (LIGHT — Celestial Alabaster, Gold & Rose)
 ========================================================= */
 [data-theme="light"] {
-    --bg-base: #fbf8f4;
-    --bg-elevated: rgba(255, 255, 255, 0.82);
-    --bg-surface: rgba(255, 252, 248, 0.80);
-    --bg-surface-strong: rgba(255, 255, 255, 0.96);
-    --bg-nav: rgba(251, 248, 244, 0.78);
-    --bg-nav-scrolled: rgba(251, 248, 244, 0.94);
+    --bg-base: #fdf2f7;
+    --bg-elevated: rgba(255, 248, 252, 0.84);
+    --bg-surface: rgba(255, 246, 251, 0.82);
+    --bg-surface-strong: rgba(255, 250, 253, 0.96);
+    --bg-nav: rgba(253, 242, 247, 0.80);
+    --bg-nav-scrolled: rgba(253, 242, 247, 0.94);
 
     --text-primary: #1f1a2d;
     --text-secondary: #4e465f;
@@ -71,18 +71,18 @@
     --accent-gold: #b87e1e;
     --accent-gold-soft: rgba(184, 126, 30, 0.12);
     --accent-rose: #c44778;
-    --accent-rose-soft: rgba(196, 71, 120, 0.11);
+    --accent-rose-soft: rgba(196, 71, 120, 0.14);
     --accent-cyan: #2a8791;
 
-    --border-subtle: rgba(31, 26, 45, 0.09);
+    --border-subtle: rgba(196, 71, 120, 0.11);
     --border-strong: rgba(184, 126, 30, 0.30);
 
-    --shadow-card: 0 18px 42px rgba(43, 30, 62, 0.08);
-    --shadow-hover: 0 26px 58px rgba(43, 30, 62, 0.14);
+    --shadow-card: 0 18px 42px rgba(96, 36, 68, 0.08);
+    --shadow-hover: 0 26px 58px rgba(96, 36, 68, 0.14);
 
     --btn-primary-bg: linear-gradient(135deg, #b87e1e, #c44778);
     --btn-primary-text: #ffffff;
-    --glare-color: rgba(255, 255, 255, 0.55);
+    --glare-color: rgba(255, 240, 248, 0.6);
 }
 
 /* =========================================================
@@ -626,7 +626,7 @@ section[id] {
     align-items: center;
     justify-content: center;
     transform-style: preserve-3d;
-    transition: transform 0.25s var(--ease-out);
+    will-change: transform;
 }
 
 .stage-ring {
@@ -660,6 +660,7 @@ section[id] {
     background: radial-gradient(circle, var(--accent-gold-soft) 0%, var(--accent-rose-soft) 45%, transparent 72%);
     filter: blur(22px);
     transform: translateZ(-40px);
+    will-change: transform;
     pointer-events: none;
 }
 
@@ -671,8 +672,9 @@ section[id] {
     max-width: 96%;
     object-fit: contain;
     transform: translateZ(48px);
+    transform-origin: center 75%;
+    will-change: transform;
     filter: drop-shadow(0 28px 36px rgba(0, 0, 0, 0.34));
-    animation: floatCharacter 5.5s ease-in-out infinite;
     user-select: none;
     -webkit-user-drag: none;
 }

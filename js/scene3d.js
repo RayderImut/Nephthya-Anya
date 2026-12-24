@@ -62,9 +62,9 @@
             wireAlpha: 0.48,
             ringAlpha: 0.28,
             starAlpha: 0.55,
-            glowInner: "rgba(232, 185, 89, 0.20)",
-            glowMid: "rgba(222, 126, 174, 0.12)",
-            glowOuter: "rgba(255, 251, 248, 0)"
+            glowInner: "rgba(232, 185, 89, 0.18)",
+            glowMid: "rgba(226, 128, 174, 0.16)",
+            glowOuter: "rgba(253, 242, 247, 0)"
         };
     }
 

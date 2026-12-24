@@ -1,0 +1,113 @@
+name: Sync Nephthya Anya YouTube Videos
+
+on:
+  schedule:
+    # Runs automatically every 6 hours to fetch newly uploaded YouTube videos
+    - cron: "0 */6 * * *"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  sync-videos:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Fetch YouTube RSS feed and update data/videos.json
+        run: |
+          python3 - <<'EOF'
+          import json, re, urllib.request, xml.etree.ElementTree as ET
+          from datetime import datetime, timezone
+
+          HANDLE = "nephthyaanya"
+          DATA_PATH = "data/videos.json"
+
+          try:
+              existing = json.load(open(DATA_PATH, encoding="utf-8"))
+          except Exception:
+              existing = {"channelHandle": HANDLE, "channelId": "", "videos": []}
+
+          channel_id = existing.get("channelId", "").strip()
+
+          # Auto-discover UC... Channel ID from YouTube handle page if not yet stored
+          if not channel_id:
+              req = urllib.request.Request(
+                  f"https://www.youtube.com/@{HANDLE}",
+                  headers={"User-Agent": "Mozilla/5.0"}
+              )
+              html = urllib.request.urlopen(req, timeout=20).read().decode("utf-8", errors="ignore")
+              m = re.search(r'"externalId"\s*:\s*"(UC[a-zA-Z0-9_-]{22})"', html) or \
+                  re.search(r'channel_id=(UC[a-zA-Z0-9_-]{22})', html)
+              if not m:
+                  raise RuntimeError("Could not resolve YouTube channel ID automatically.")
+              channel_id = m.group(1)
+
+          rss_url = f"https://www.youtube.com/feeds/videos.xml?channel_id={channel_id}"
+          req = urllib.request.Request(rss_url, headers={"User-Agent": "Mozilla/5.0"})
+          xml_bytes = urllib.request.urlopen(req, timeout=20).read()
+          root = ET.fromstring(xml_bytes)
+
+          ns = {
+              "atom": "http://www.w3.org/2005/Atom",
+              "yt": "http://www.youtube.com/xml/schemas/2015",
+              "media": "http://search.yahoo.com/mrss/"
+          }
+
+          def classify(title):
+              low = title.lower()
+              if any(k in low for k in ["karaoke", "cover", "song", "singing", "nyanyi", "musik", "mv"]):
+                  return "music", {"en": "MUSIC", "id": "MUSIK"}
+              if any(k in low for k in ["freetalk", "zatsudan", "intro", "q&a", "debut", "ngobrol"]):
+                  return "intro", {"en": "FREETALK", "id": "FREETALK"}
+              return "streams", {"en": "LATEST", "id": "TERBARU"}
+
+          synced = []
+          for entry in root.findall("atom:entry", ns)[:12]:
+              vid = entry.findtext("yt:videoId", default="", namespaces=ns).strip()
+              title = entry.findtext("atom:title", default="", namespaces=ns).strip()
+              published = entry.findtext("atom:published", default="", namespaces=ns).strip()
+              link_el = entry.find("atom:link", ns)
+              url = link_el.attrib.get("href", f"https://www.youtube.com/watch?v={vid}") if link_el is not None else f"https://www.youtube.com/watch?v={vid}"
+              if not vid or not title:
+                  continue
+              category, badge = classify(title)
+              synced.append({
+                  "id": vid,
+                  "url": url,
+                  "category": category,
+                  "badge": badge,
+                  "title": {"en": title, "id": title},
+                  "description": {
+                      "en": f"Published {published[:10]} on Nephthya Anya Ch. [ UVER ID ].",
+                      "id": f"Diunggah {published[:10]} di Nephthya Anya Ch. [ UVER ID ]."
+                  },
+                  "game": published[:10],
+                  "published": published
+              })
+
+          out = {
+              "channelHandle": HANDLE,
+              "channelId": channel_id,
+              "updatedAt": datetime.now(timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ"),
+              "videos": synced
+          }
+          with open(DATA_PATH, "w", encoding="utf-8") as f:
+              json.dump(out, f, ensure_ascii=False, indent=2)
+              f.write("\n")
+          print(f"Synced {len(synced)} videos for channel {channel_id}")
+          EOF
+
+      - name: Commit and push updated data/videos.json if changed
+        run: |
+          if [ -n "$(git status --porcelain data/videos.json)" ]; then
+            git config user.name "github-actions[bot]"
+            git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+            git add data/videos.json
+            git commit -m "chore: auto-sync latest YouTube videos for Nephthya Anya"
+            git push
+          else
+            echo "No new videos found."
+          fi

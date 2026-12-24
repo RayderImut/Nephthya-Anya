@@ -104,7 +104,7 @@
             themeLabel.textContent = t(isDark ? "theme.corrupted" : "theme.divine");
         }
         if (themeColorMeta) {
-            themeColorMeta.setAttribute("content", isDark ? "#0b0e18" : "#fbf8f4");
+            themeColorMeta.setAttribute("content", isDark ? "#0b0e18" : "#fdf2f7");
         }
         try {
             localStorage.setItem("nephthya-theme", theme);
@@ -153,7 +153,7 @@
     }
 
     /* =========================================================
-       3D INTERACTIVE TILT CARDS & HERO 3D STAGE
+       3D INTERACTIVE TILT CARDS & LIVE2D-STYLE HERO CHARACTER
     ========================================================= */
     function bindTiltCard(card) {
         if (reducedMotion || !canHover || card.dataset.tiltBound === "1") return;
@@ -182,25 +182,78 @@
         document.querySelectorAll(".tilt-card").forEach(bindTiltCard);
     }
 
-    // Hero 3D Stage interactive pointer + scroll parallax
-    const heroStage = document.getElementById("heroStage3D");
+    // Live2D-style global cursor tracking + organic breathing on the main hero character
     const heroStageInner = document.getElementById("heroStageInner");
-    let heroRotX = 0;
-    let heroRotY = 0;
+    const mainCharacterImg = document.querySelector(".main-character");
+    const characterGlow = document.querySelector(".character-glow");
 
-    if (heroStage && heroStageInner && !reducedMotion && canHover) {
-        heroStage.addEventListener("pointermove", (e) => {
-            const rect = heroStage.getBoundingClientRect();
-            const px = (e.clientX - rect.left) / rect.width - 0.5;
-            const py = (e.clientY - rect.top) / rect.height - 0.5;
-            heroRotY = px * 16;
-            heroRotX = -py * 12;
-            heroStageInner.style.transform = `rotateX(${heroRotX.toFixed(2)}deg) rotateY(${heroRotY.toFixed(2)}deg)`;
+    if (heroStageInner && mainCharacterImg && !reducedMotion) {
+        let targetX = 0;
+        let targetY = 0;
+        let curX = 0;
+        let curY = 0;
+        let velX = 0;
+        let lastX = 0;
+        const t0 = performance.now();
+
+        window.addEventListener(
+            "pointermove",
+            (e) => {
+                const rect = heroStageInner.getBoundingClientRect();
+                const cx = rect.left + rect.width * 0.5;
+                const cy = rect.top + rect.height * 0.42;
+                targetX = Math.max(-1, Math.min(1, (e.clientX - cx) / (window.innerWidth * 0.52)));
+                targetY = Math.max(-1, Math.min(1, (e.clientY - cy) / (window.innerHeight * 0.52)));
+            },
+            { passive: true }
+        );
+
+        window.addEventListener("pointerleave", () => {
+            targetX = 0;
+            targetY = 0;
         });
 
-        heroStage.addEventListener("pointerleave", () => {
-            heroStageInner.style.transform = "rotateX(0deg) rotateY(0deg)";
-        });
+        function animateHeroCharacter(now) {
+            if (!document.hidden) {
+                const t = (now - t0) * 0.001;
+                curX += (targetX - curX) * 0.085;
+                curY += (targetY - curY) * 0.085;
+                velX = (curX - lastX) * 26;
+                lastX = curX;
+
+                // Subtle idle breathing & gentle float (Live2D idle motion feel)
+                const breathY = Math.sin(t * 1.9) * 6.5;
+                const breathScaleY = 1 + Math.sin(t * 1.9 - 0.4) * 0.012;
+                const breathScaleX = 1 - Math.sin(t * 1.9 - 0.4) * 0.006;
+                const idleSwayZ = Math.sin(t * 0.95) * 0.8;
+
+                // Stage rotates in 3D space toward cursor
+                const stageRotY = curX * 14;
+                const stageRotX = -curY * 10;
+                heroStageInner.style.transform = `rotateX(${stageRotX.toFixed(2)}deg) rotateY(${stageRotY.toFixed(2)}deg)`;
+
+                // Main character leans, shifts & breathes independently for 2.5D depth
+                const charMoveX = curX * 16;
+                const charMoveY = curY * 11 + breathY;
+                const charRotY = curX * 9;
+                const charRotX = -curY * 6;
+                const charRotZ = idleSwayZ + curX * 2.2 + Math.max(-3, Math.min(3, velX));
+
+                mainCharacterImg.style.transform =
+                    `translate3d(${charMoveX.toFixed(2)}px, ${charMoveY.toFixed(2)}px, 48px) ` +
+                    `rotateX(${charRotX.toFixed(2)}deg) rotateY(${charRotY.toFixed(2)}deg) rotateZ(${charRotZ.toFixed(2)}deg) ` +
+                    `scale(${breathScaleX.toFixed(4)}, ${breathScaleY.toFixed(4)})`;
+
+                if (characterGlow) {
+                    const glowX = -curX * 18;
+                    const glowY = -curY * 14;
+                    characterGlow.style.transform = `translate3d(${glowX.toFixed(2)}px, ${glowY.toFixed(2)}px, -40px)`;
+                }
+            }
+            requestAnimationFrame(animateHeroCharacter);
+        }
+
+        requestAnimationFrame(animateHeroCharacter);
     }
 
     /* =========================================================
@@ -313,12 +366,107 @@
         }
     });
 
+    let activeVideos = [...DATA.videos];
+
+    function classifyVideoTitle(title) {
+        const low = (title || "").toLowerCase();
+        if (/(karaoke|cover|song|singing|nyanyi|musik|\bmv\b)/.test(low)) {
+            return { category: "music", badge: { en: "MUSIC", id: "MUSIK" } };
+        }
+        if (/(freetalk|zatsudan|intro|q&a|debut|ngobrol)/.test(low)) {
+            return { category: "intro", badge: { en: "FREETALK", id: "FREETALK" } };
+        }
+        return { category: "streams", badge: { en: "LATEST", id: "TERBARU" } };
+    }
+
+    function mergeVideos(latestList) {
+        const seen = new Set();
+        const merged = [];
+        [...latestList, ...DATA.videos].forEach((v) => {
+            if (v && v.id && !seen.has(v.id)) {
+                seen.add(v.id);
+                merged.push(v);
+            }
+        });
+        return merged;
+    }
+
+    async function syncLatestYouTubeVideos() {
+        let syncedFromFile = [];
+        let channelId = "";
+
+        try {
+            const res = await fetch("data/videos.json", { cache: "no-store" });
+            if (res.ok) {
+                const payload = await res.json();
+                channelId = (payload && payload.channelId) || "";
+                if (Array.isArray(payload && payload.videos) && payload.videos.length > 0) {
+                    syncedFromFile = payload.videos;
+                    activeVideos = mergeVideos(syncedFromFile);
+                    renderVideos();
+                }
+            }
+        } catch (e) {}
+
+        if (!channelId) return;
+
+        // Optional live client-side RSS refresh (cached 15 minutes in sessionStorage)
+        try {
+            const cacheKey = "nephthya-rss-cache";
+            const cachedRaw = sessionStorage.getItem(cacheKey);
+            if (cachedRaw) {
+                const cached = JSON.parse(cachedRaw);
+                if (Date.now() - cached.ts < 15 * 60 * 1000 && Array.isArray(cached.videos)) {
+                    activeVideos = mergeVideos(cached.videos);
+                    renderVideos();
+                    return;
+                }
+            }
+
+            const rssUrl = encodeURIComponent(`https://www.youtube.com/feeds/videos.xml?channel_id=${channelId}`);
+            const rssRes = await fetch(`https://api.rss2json.com/v1/api.json?rss_url=${rssUrl}`);
+            if (!rssRes.ok) return;
+            const rssJson = await rssRes.json();
+            if (!Array.isArray(rssJson && rssJson.items) || rssJson.items.length === 0) return;
+
+            const liveList = rssJson.items
+                .map((item) => {
+                    const link = item.link || "";
+                    const idMatch = link.match(/(?:v=|\/live\/|youtu\.be\/)([a-zA-Z0-9_-]{11})/);
+                    const id = idMatch ? idMatch[1] : "";
+                    if (!id) return null;
+                    const title = item.title || "Nephthya Anya Video";
+                    const pubDate = (item.pubDate || "").slice(0, 10);
+                    const cls = classifyVideoTitle(title);
+                    return {
+                        id,
+                        url: link || `https://www.youtube.com/watch?v=${id}`,
+                        category: cls.category,
+                        badge: cls.badge,
+                        title: { en: title, id: title },
+                        description: {
+                            en: pubDate ? `Published ${pubDate} on Nephthya Anya Ch. [ UVER ID ].` : "Latest upload on Nephthya Anya Ch. [ UVER ID ].",
+                            id: pubDate ? `Diunggah ${pubDate} di Nephthya Anya Ch. [ UVER ID ].` : "Unggahan terbaru di Nephthya Anya Ch. [ UVER ID ]."
+                        },
+                        game: pubDate || "YouTube"
+                    };
+                })
+                .filter(Boolean);
+
+            if (liveList.length > 0) {
+                sessionStorage.setItem(cacheKey, JSON.stringify({ ts: Date.now(), videos: liveList }));
+                activeVideos = mergeVideos(liveList);
+                renderVideos();
+            }
+        } catch (e) {}
+    }
+
     function renderVideos() {
         if (!videoGrid) return;
         const filtered =
             currentFilter === "all"
-                ? DATA.videos
-                : DATA.videos.filter((v) => v.category === currentFilter);
+                ? activeVideos
+                : activeVideos.filter((v) => v.category === currentFilter);
 
         videoGrid.innerHTML = "";
 
@@ -631,4 +779,5 @@
     applyLanguage(currentLang);
     initAllTiltCards();
     observeReveals();
+    syncLatestYouTubeVideos();
 })();

@@ -131,6 +131,12 @@
             return exp(-(d * d) / (2.0 * sigma * sigma));
         }
 
+        // Safe reversed smoothstep for WebGL 1.0 / GLSL ES 1.00
+        // (calling smoothstep(high, low, x) is undefined behavior on ANGLE/Direct3D!)
+        float revSmooth(float high, float low, float x) {
+            return 1.0 - smoothstep(low, high, x);
+        }
+
         vec2 rotateAround(vec2 p, vec2 pivot, float angle) {
             float c = cos(angle);
             float s = sin(angle);
@@ -145,46 +151,52 @@
 
             // 1. BODY SWAY, TWIST & BREATHING (Hip pivot at y=0.92)
             vec2 hipPivot = vec2(0.0, (0.5 - 0.92) * 2.0 * scale);
-            float torsoWeight = smoothstep(0.98, 0.28, uv.y);
+            float torsoWeight = revSmooth(0.98, 0.28, uv.y);
             pos = rotateAround(pos, hipPivot, u_bodyRoll * torsoWeight);
 
             pos.x += u_body.x * 0.068 * torsoWeight;
             pos.y += (-u_body.y * 0.036 + u_bounce * 0.07) * torsoWeight;
 
-            float upperTorso = smoothstep(0.84, 0.22, uv.y);
+            float upperTorso = revSmooth(0.84, 0.22, uv.y);
             float ribExpand = gauss(uv.y - 0.44, 0.14) * gauss(uv.x - 0.5, 0.28);
-            pos.y += u_breath * 0.028 * upperTorso;
-            pos.x *= 1.0 + u_breath * 0.022 * ribExpand;
+            pos.y += u_breath * 0.030 * upperTorso;
+            pos.x *= 1.0 + u_breath * 0.024 * ribExpand;
 
             // 2. SOFT CHEST / BUST SPRING PHYSICS (V: 0.37..0.52)
             float leftChest = gauss(uv.x - 0.425, 0.075) * gauss(uv.y - 0.445, 0.058);
             float rightChest = gauss(uv.x - 0.575, 0.075) * gauss(uv.y - 0.445, 0.058);
             float chestMask = clamp(leftChest + rightChest, 0.0, 1.0);
 
-            pos.x += u_chest.x * 0.052 * chestMask;
-            pos.y += u_chest.y * 0.062 * chestMask;
-            pos.x += (uv.x - 0.5) * (-u_chest.y * 0.12) * chestMask;
+            pos.x += u_chest.x * 0.055 * chestMask;
+            pos.y += u_chest.y * 0.068 * chestMask;
+            pos.x += (uv.x - 0.5) * (-u_chest.y * 0.13) * chestMask;
 
-            // 3. CLOTH, SHEER SLEEVES & SUMMER DRESS FLUTTER
+            // 3. CLOTH, SHEER SLEEVES, ARMS & SUMMER DRESS FLUTTER
             float sleeveSide = smoothstep(0.18, 0.32, abs(uv.x - 0.5));
-            float sleeveVert = smoothstep(0.34, 0.52, uv.y) * smoothstep(0.88, 0.72, uv.y);
+            float sleeveVert = smoothstep(0.34, 0.52, uv.y) * revSmooth(0.88, 0.72, uv.y);
             float sleeveMask = sleeveSide * sleeveVert;
-            float sleeveWave = sin(u_time * 2.4 + uv.y * 9.0 + uv.x * 4.0) * 0.018;
-            pos.x += (u_cloth.x * 0.095 + sleeveWave) * sleeveMask;
-            pos.y += (u_cloth.y * 0.035 + cos(u_time * 2.2 + uv.y * 7.0) * 0.008) * sleeveMask;
+            float sleeveWave = sin(u_time * 2.4 + uv.y * 9.0 + uv.x * 4.0) * 0.020;
+            pos.x += (u_cloth.x * 0.098 + sleeveWave) * sleeveMask;
+            pos.y += (u_cloth.y * 0.038 + cos(u_time * 2.2 + uv.y * 7.0) * 0.010) * sleeveMask;
 
-            float dressMask = smoothstep(0.52, 0.78, uv.y) * smoothstep(0.98, 0.86, uv.y) * gauss(uv.x - 0.5, 0.36);
-            float dressWave = sin(u_time * 2.2 + uv.x * 11.0 - uv.y * 4.0) * 0.016;
-            pos.x += (u_cloth.x * 0.072 + dressWave) * dressMask;
-            pos.y += sin(u_time * 2.6 + uv.x * 9.0) * 0.008 * dressMask;
+            // Subtle lower arm / hand gentle sway following motion
+            float armMask = smoothstep(0.28, 0.40, abs(uv.x - 0.5)) * smoothstep(0.62, 0.90, uv.y);
+            float armSwing = sin(u_time * 1.9 + sign(uv.x - 0.5) * 0.6) * 0.016 + u_body.x * 0.032;
+            pos.x += armSwing * armMask;
+            pos.y += abs(armSwing) * 0.018 * armMask;
+
+            float dressMask = smoothstep(0.52, 0.78, uv.y) * revSmooth(0.98, 0.86, uv.y) * gauss(uv.x - 0.5, 0.36);
+            float dressWave = sin(u_time * 2.2 + uv.x * 11.0 - uv.y * 4.0) * 0.018;
+            pos.x += (u_cloth.x * 0.076 + dressWave) * dressMask;
+            pos.y += sin(u_time * 2.6 + uv.x * 9.0) * 0.009 * dressMask;
 
             // 4. TRUE 3D HEAD TURN (YAW, PITCH, ROLL AROUND NECK)
-            float headMask = smoothstep(0.31, 0.21, uv.y) * gauss(uv.x - 0.5, 0.32);
+            float headMask = revSmooth(0.31, 0.21, uv.y) * gauss(uv.x - 0.5, 0.32);
             float faceCenter = gauss(uv.x - 0.5, 0.15) * gauss(uv.y - 0.172, 0.082);
-            float upperHead = smoothstep(0.30, 0.12, uv.y);
+            float upperHead = revSmooth(0.30, 0.12, uv.y);
 
-            float yawShift = u_head.x * (0.092 * headMask + 0.105 * faceCenter);
-            float pitchShift = -u_head.y * (0.072 * headMask + 0.068 * faceCenter);
+            float yawShift = u_head.x * (0.095 * headMask + 0.110 * faceCenter);
+            float pitchShift = -u_head.y * (0.074 * headMask + 0.070 * faceCenter);
 
             float dx = uv.x - 0.5;
             float dy = uv.y - 0.172;
@@ -199,14 +211,14 @@
 
             // 5. MULTI-LAYER HAIR PHYSICS (BANGS + LONG PINK LOCKS)
             float bangsMask = gauss(uv.x - 0.5, 0.12) * gauss(uv.y - 0.12, 0.065);
-            pos.x += (u_hair.x * 0.042 + sin(u_time * 2.7 + uv.x * 12.0) * 0.007) * bangsMask;
+            pos.x += (u_hair.x * 0.045 + sin(u_time * 2.7 + uv.x * 12.0) * 0.008) * bangsMask;
 
-            float longHairSide = smoothstep(0.10, 0.25, abs(uv.x - 0.5)) * smoothstep(0.42, 0.24, abs(uv.x - 0.5));
-            float longHairVert = smoothstep(0.10, 0.26, uv.y) * smoothstep(0.62, 0.44, uv.y);
+            float longHairSide = smoothstep(0.10, 0.25, abs(uv.x - 0.5)) * revSmooth(0.42, 0.24, abs(uv.x - 0.5));
+            float longHairVert = smoothstep(0.10, 0.26, uv.y) * revSmooth(0.62, 0.44, uv.y);
             float longHairMask = longHairSide * longHairVert;
-            float hairBreeze = sin(u_time * 2.8 + uv.y * 10.0 + sign(uv.x - 0.5) * 1.2) * 0.020;
-            pos.x += (u_hair.x * 0.11 + hairBreeze) * longHairMask;
-            pos.y += (u_hair.y * 0.032 - abs(u_hair.x) * 0.018) * longHairMask;
+            float hairBreeze = sin(u_time * 2.8 + uv.y * 10.0 + sign(uv.x - 0.5) * 1.2) * 0.022;
+            pos.x += (u_hair.x * 0.115 + hairBreeze) * longHairMask;
+            pos.y += (u_hair.y * 0.034 - abs(u_hair.x) * 0.018) * longHairMask;
 
             // 6. NATURAL EYE BLINK (UV.y ~ 0.168)
             if (u_blink > 0.001) {

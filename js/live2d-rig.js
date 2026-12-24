@@ -409,7 +409,7 @@
     gl.blendFunc(gl.SRC_ALPHA, gl.ONE_MINUS_SRC_ALPHA);
 
     function renderFrame(now) {
-        if (domFallbackStarted || document.querySelector(".character-3d-canvas")) return;
+        if (domFallbackStarted) return;
         if (!textureReady) {
             requestAnimationFrame(renderFrame);
             return;

@@ -222,13 +222,11 @@
                         <div class="stage-ring stage-ring-inner" aria-hidden="true"></div>
                         <div class="character-glow" aria-hidden="true"></div>
 
-                        <div id="character3dMount" class="character-3d-mount"></div>
-
                         <canvas
                             id="live2dCanvas"
                             class="live2d-canvas"
                             role="img"
-                            aria-label="Nephthya Anya — Interactive Summer Pink Character"
+                            aria-label="Nephthya Anya — Interactive Summer Pink Character (moves with your cursor)"
                         ></canvas>
 
                         <picture id="live2dFallback">
@@ -243,11 +241,6 @@
                                 class="main-character"
                             >
                         </picture>
-                    </div>
-
-                    <div class="stage-3d-bar">
-                        <span class="stage-3d-hint">3D Interactive · Drag to rotate 360° · Click to wave</span>
-                        <button id="reset3dViewBtn" class="stage-3d-reset" type="button">Reset View</button>
                     </div>
                 </div>
             </div>
@@ -884,7 +877,6 @@
     <!-- SCRIPTS -->
     <script src="js/data.js"></script>
     <script src="js/scene3d.js"></script>
-    <script type="module" src="js/character3d.js"></script>
     <script src="js/live2d-rig.js"></script>
     <script src="js/script.js"></script>
 </body>

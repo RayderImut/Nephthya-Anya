@@ -1,64 +1,791 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="en" data-theme="dark">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
 
-    <title>Nephthya Anya</title>
+    <title>Nephthya Anya — UVER ID 3rd Gen VTuber | Official Landing Page</title>
+    <meta
+        name="description"
+        content="Twilight's Shroud of The Endless Sky — Official static profile and landing page for Nephthya Anya, the corrupted Egyptian Goddess VTuber from UVER ID 3rd Generation. Explore lore, livestreams, vocal covers, schedule, hashtags, and social links."
+    >
+    <meta name="theme-color" content="#0b0e18">
+    <meta name="author" content="Rayder Imut">
+
+    <!-- Open Graph / Discord / WhatsApp / Social Preview -->
+    <meta property="og:type" content="website">
+    <meta property="og:title" content="Nephthya Anya — UVER ID 3rd Gen VTuber">
+    <meta
+        property="og:description"
+        content="Twilight's Shroud of The Endless Sky. Explore Nephthya Anya's profile, Egyptian Goddess lore, livestreams, vocal covers, schedule, and community links."
+    >
+    <meta property="og:image" content="assets/images/og-cover.jpg">
+    <meta property="og:image:width" content="1200">
+    <meta property="og:image:height" content="630">
+    <meta property="og:site_name" content="Nephthya Anya Ch. [ UVER ID ]">
+
+    <!-- Twitter / X Card -->
+    <meta name="twitter:card" content="summary_large_image">
+    <meta name="twitter:title" content="Nephthya Anya — UVER ID 3rd Gen VTuber">
+    <meta
+        name="twitter:description"
+        content="Twilight's Shroud of The Endless Sky — Indonesian & English split-persona VTuber from UVER ID 3rd Gen."
+    >
+    <meta name="twitter:image" content="assets/images/og-cover.jpg">
+
+    <!-- Icons -->
+    <link rel="icon" type="image/png" sizes="32x32" href="assets/images/favicon-32.png">
+    <link rel="apple-touch-icon" sizes="180x180" href="assets/images/apple-touch-icon.png">
+
+    <!-- Typography: Cinzel (Display/Mythic) + Plus Jakarta Sans (Modern UI) -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link
+        href="https://fonts.googleapis.com/css2?family=Cinzel:wght@600;700;800&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap"
+        rel="stylesheet"
+    >
+
+    <!-- Structured Data (JSON-LD Person Schema) -->
+    <script type="application/ld+json">
+    {
+        "@context": "https://schema.org",
+        "@type": "Person",
+        "name": "Nephthya Anya",
+        "alternateName": ["Neph", "Anya", "Nephthya Anya Ch. [ UVER ID ]"],
+        "description": "Indonesian and English bilingual Virtual YouTuber (VTuber) affiliated with UVER ID 3rd Generation.",
+        "memberOf": {
+            "@type": "Organization",
+            "name": "UVER ID",
+            "url": "https://uver-id.carrd.co/"
+        },
+        "sameAs": [
+            "https://www.youtube.com/@nephthyaanya",
+            "https://x.com/Nephnyaa",
+            "https://www.instagram.com/nephthyaanya",
+            "https://vt.tiktok.com/ZSeonbBhv",
+            "https://trakteer.id/nephthyaanya/gift"
+        ]
+    }
+    </script>
+
+    <!-- Prevent theme flash on initial load -->
+    <script>
+        (function () {
+            try {
+                var savedTheme = localStorage.getItem("nephthya-theme");
+                if (savedTheme === "light" || savedTheme === "dark") {
+                    document.documentElement.setAttribute("data-theme", savedTheme);
+                }
+            } catch (e) {}
+        })();
+    </script>
 
     <link rel="stylesheet" href="css/style.css">
 </head>
 
 <body>
+    <a class="skip-link" href="#main-content">Skip to main content</a>
+
+    <!-- INTERACTIVE 3D REAL-TIME CANVAS LAYER -->
+    <canvas id="scene3d" class="scene-3d" aria-hidden="true"></canvas>
+
+    <!-- SCROLL PROGRESS BAR -->
+    <div class="scroll-progress" aria-hidden="true">
+        <div id="scrollProgressBar" class="scroll-progress-bar"></div>
+    </div>
 
     <!-- =========================
          NAVBAR
     ========================== -->
-
-    <header class="navbar">
-
+    <header id="navbar" class="navbar">
         <div class="container navbar-container">
-
-            <a href="#" class="logo">
-                Nephthya Anya Ch. [ UVER ID ]
+            <a href="#home" class="logo" aria-label="Nephthya Anya Home">
+                <span class="logo-mark" aria-hidden="true">☥</span>
+                <span class="logo-text">
+                    NEPHTHYA ANYA
+                    <small>UVER ID</small>
+                </span>
             </a>
 
-            <nav class="nav-menu">
-
-                <a href="#home">Home</a>
-
-                <a href="#about">About</a>
-
-                <a href="#content">Content</a>
-
-                <a href="#showcase">Showcase</a>
-
-                <a href="#social">Social</a>
-
+            <nav id="navMenu" class="nav-menu" aria-label="Primary Navigation">
+                <a href="#home" data-i18n="nav.home">Home</a>
+                <a href="#about" data-i18n="nav.about">Profile</a>
+                <a href="#lore" data-i18n="nav.lore">Lore</a>
+                <a href="#content" data-i18n="nav.content">Content</a>
+                <a href="#schedule" data-i18n="nav.schedule">Schedule</a>
+                <a href="#showcase" data-i18n="nav.showcase">Showcase</a>
+                <a href="#community" data-i18n="nav.community">Community</a>
+                <a href="#social" data-i18n="nav.social">Social</a>
             </nav>
 
-            <button
-                class="menu-toggle"
-                aria-label="Toggle menu"
-                type="button"
-            >
-                ☰
-            </button>
+            <div class="nav-controls">
+                <button
+                    id="langToggle"
+                    class="control-chip"
+                    type="button"
+                    aria-label="Switch language between English and Indonesian"
+                    title="Switch Language (EN / ID)"
+                >
+                    <span id="langLabel">EN</span>
+                </button>
 
+                <button
+                    id="themeToggle"
+                    class="control-chip theme-chip"
+                    type="button"
+                    aria-label="Switch persona theme between Twilight Dark and Divine Light"
+                    aria-pressed="true"
+                    title="Split Persona Theme"
+                >
+                    <span id="themeIcon" class="theme-chip-icon" aria-hidden="true">☽</span>
+                    <span id="themeLabel" data-i18n="theme.corrupted">Twilight</span>
+                </button>
+
+                <button
+                    id="menuToggle"
+                    class="menu-toggle"
+                    type="button"
+                    aria-label="Toggle navigation menu"
+                    aria-controls="navMenu"
+                    aria-expanded="false"
+                >
+                    <span class="menu-bar"></span>
+                    <span class="menu-bar"></span>
+                    <span class="menu-bar"></span>
+                </button>
+            </div>
         </div>
-
     </header>
 
+    <!-- =========================
+         MAIN CONTENT
+    ========================== -->
+    <main id="main-content">
+
+        <!-- =========================
+             HERO SECTION
+        ========================== -->
+        <section id="home" class="hero">
+            <div class="container hero-container">
+                <div class="hero-content reveal">
+                    <p class="hero-eyebrow" data-i18n="hero.eyebrow">
+                        UVER ID · 3RD GENERATION · ☀️☥
+                    </p>
+
+                    <h1 class="hero-title">
+                        Nephthya<br>Anya
+                    </h1>
+
+                    <p class="hero-description" data-i18n="hero.desc">
+                        Twilight's Shroud of The Endless Sky — Nephthya Anya, the corrupted Goddess
+                        from UVER ID Third Gen. A bilingual Indonesian &amp; English split-persona VTuber
+                        bringing chaotic gaming, karaoke, and cozy adventures.
+                    </p>
+
+                    <div class="hero-buttons">
+                        <a
+                            href="https://www.youtube.com/@nephthyaanya"
+                            class="btn btn-primary"
+                            target="_blank"
+                            rel="noopener noreferrer"
+                        >
+                            <svg class="btn-icon" viewBox="0 0 24 24" aria-hidden="true">
+                                <path fill="currentColor" d="M8 5.14v14l11-7-11-7z"/>
+                            </svg>
+                            <span data-i18n="hero.ctaWatch">Watch on YouTube</span>
+                        </a>
+
+                        <a href="#about" class="btn btn-secondary" data-i18n="hero.ctaExplore">
+                            Explore Profile
+                        </a>
+                    </div>
+
+                    <div class="hero-stats">
+                        <div class="stat-item">
+                            <span data-i18n="hero.statDebut">Debut Date</span>
+                            <strong data-i18n="hero.statDebutVal">Mar 11, 2022</strong>
+                        </div>
+                        <div class="stat-item">
+                            <span data-i18n="hero.statFans">Community</span>
+                            <strong data-i18n="hero.statFansVal">4.3K+ Mummy</strong>
+                        </div>
+                        <div class="stat-item">
+                            <span data-i18n="hero.statLang">Languages</span>
+                            <strong data-i18n="hero.statLangVal">ID / EN</strong>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="hero-character" id="heroStage3D">
+                    <div class="hero-stage-inner" id="heroStageInner">
+                        <div class="stage-ring stage-ring-outer" aria-hidden="true"></div>
+                        <div class="stage-ring stage-ring-inner" aria-hidden="true"></div>
+                        <div class="character-glow" aria-hidden="true"></div>
+
+                        <picture>
+                            <source srcset="assets/images/character/nephthya-main.webp" type="image/webp">
+                            <img
+                                src="assets/images/character/nephthya-main.png"
+                                alt="Nephthya Anya — UVER ID 3rd Generation VTuber Key Visual"
+                                width="938"
+                                height="872"
+                                fetchpriority="high"
+                                decoding="async"
+                                class="main-character"
+                            >
+                        </picture>
+                    </div>
+                </div>
+            </div>
+
+            <a href="#about" class="scroll-cue" aria-label="Scroll down to profile">
+                <span data-i18n="hero.scrollHint">Scroll to shift 3D realm</span>
+                <span class="scroll-cue-line" aria-hidden="true"></span>
+            </a>
+        </section>
+
+        <!-- =========================
+             01 / ABOUT & CHARACTER SHEET
+        ========================== -->
+        <section id="about" class="about section">
+            <div class="container">
+                <div class="section-heading reveal">
+                    <span class="section-label" data-i18n="about.label">01 / CHARACTER SHEET</span>
+                    <h2 data-i18n="about.title">Meet Nephthya Anya</h2>
+                    <p data-i18n="about.subtitle">
+                        An Egyptian Goddess summoned into the modern digital universe — equal parts
+                        celestial grace and chaotic humor.
+                    </p>
+                </div>
+
+                <div class="about-grid">
+                    <div class="about-image tilt-card reveal" data-tilt-max="10">
+                        <div class="card-glare" aria-hidden="true"></div>
+                        <picture>
+                            <source srcset="assets/images/character/nephthya-profile.webp" type="image/webp">
+                            <img
+                                src="assets/images/character/nephthya-profile.jpg"
+                                alt="Nephthya Anya Character Portrait"
+                                width="1321"
+                                height="742"
+                                loading="lazy"
+                                decoding="async"
+                                class="profile-image"
+                            >
+                        </picture>
+                    </div>
+
+                    <div class="about-content reveal">
+                        <h3 data-i18n="about.heading">Hello, I'm Nephthya Anya.</h3>
+                        <p data-i18n="about.bio">
+                            Welcome to my corner of the endless twilight sky. Affiliated with Indonesian
+                            VTuber agency UVER ID as part of the 3rd Generation alongside Zelinus von
+                            Vinhlock and Fujio, I stream action RPGs, horror co-op, Honor of Kings, vocal
+                            covers, karaoke, and cozy freetalks.
+                        </p>
+
+                        <div class="profile-grid">
+                            <div class="profile-item tilt-card" data-tilt-max="8">
+                                <span data-i18n="about.kName">Full Name</span>
+                                <strong>Nephthya Anya</strong>
+                            </div>
+                            <div class="profile-item tilt-card" data-tilt-max="8">
+                                <span data-i18n="about.kNick">Nicknames</span>
+                                <strong>Neph, Anya</strong>
+                            </div>
+                            <div class="profile-item tilt-card" data-tilt-max="8">
+                                <span data-i18n="about.kDebut">Debut Date</span>
+                                <strong>March 11, 2022</strong>
+                            </div>
+                            <div class="profile-item tilt-card" data-tilt-max="8">
+                                <span data-i18n="about.kBday">Birthday &amp; Zodiac</span>
+                                <strong>May 4 · Taurus</strong>
+                            </div>
+                            <div class="profile-item tilt-card" data-tilt-max="8">
+                                <span data-i18n="about.kHeight">Height / Weight</span>
+                                <strong>165 cm (5'5") · 50 kg</strong>
+                            </div>
+                            <div class="profile-item tilt-card" data-tilt-max="8">
+                                <span data-i18n="about.kAgency">Affiliation</span>
+                                <strong>UVER ID · 3rd Gen</strong>
+                            </div>
+                            <div class="profile-item tilt-card" data-tilt-max="8">
+                                <span data-i18n="about.kFans">Fan Name</span>
+                                <strong>Mummy / Nephthyan</strong>
+                            </div>
+                            <div class="profile-item tilt-card" data-tilt-max="8">
+                                <span data-i18n="about.kOshi">Oshi Mark &amp; Model</span>
+                                <strong>☀️☥ · Live2D</strong>
+                            </div>
+                        </div>
+
+                        <div class="preferences-grid">
+                            <div class="pref-box pref-likes">
+                                <h4 data-i18n="about.likesTitle">Likes</h4>
+                                <p data-i18n="about.likesList">
+                                    Well-arranged things, bright pastel colors, rainy days, and the smell
+                                    of fresh baked bread.
+                                </p>
+                            </div>
+                            <div class="pref-box pref-dislikes">
+                                <h4 data-i18n="about.dislikesTitle">Dislikes</h4>
+                                <p data-i18n="about.dislikesList">
+                                    Caterpillars, dry season, dishonesty, traitors, and loud vehicle noises.
+                                </p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- =========================
+             02 / LORE & SPLIT PERSONA
+        ========================== -->
+        <section id="lore" class="lore section">
+            <div class="container">
+                <div class="section-heading reveal">
+                    <span class="section-label" data-i18n="lore.label">02 / LORE &amp; DUALITY</span>
+                    <h2 data-i18n="lore.title">Twilight's Shroud</h2>
+                    <p data-i18n="lore.subtitle">
+                        Two facets of one timeless deity exploring the wonders of the modern world.
+                    </p>
+                </div>
+
+                <div class="lore-grid">
+                    <article class="lore-card tilt-card reveal" data-tilt-max="10">
+                        <div class="card-glare" aria-hidden="true"></div>
+                        <span class="lore-tag" data-i18n="lore.card1Tag">DIVINE ORIGIN</span>
+                        <h3 data-i18n="lore.card1Title">Spirit of Goddess Nephthys</h3>
+                        <p data-i18n="lore.card1Body">
+                            Summoned from ancient Egyptian myth into the form of a modern schoolgirl,
+                            Nephthya carries the Ankh and Twilight sun as she discovers games, music, and
+                            everyday human joys.
+                        </p>
+                    </article>
+
+                    <article class="lore-card tilt-card reveal" data-tilt-max="10">
+                        <div class="card-glare" aria-hidden="true"></div>
+                        <span class="lore-tag" data-i18n="lore.card2Tag">SPLIT PERSONA</span>
+                        <h3 data-i18n="lore.card2Title">The Corrupted Goddess</h3>
+                        <p data-i18n="lore.card2Body">
+                            Beneath her serene pastel warmth lies an unpredictable, playful corrupted
+                            side — shifting seamlessly from wholesome cozy chats to chaotic screams and
+                            sharp banter.
+                        </p>
+                    </article>
+
+                    <article class="lore-card tilt-card reveal" data-tilt-max="10">
+                        <div class="card-glare" aria-hidden="true"></div>
+                        <span class="lore-tag" data-i18n="lore.card3Tag">UVER ID 3RD GEN</span>
+                        <h3 data-i18n="lore.card3Title">Journey Since 2022</h3>
+                        <p data-i18n="lore.card3Body">
+                            Debuting on March 11, 2022 under UVER ID (PT Ourizone Entertainment),
+                            Nephthya has grown a devoted community of Mummy across Indonesia and global
+                            viewers.
+                        </p>
+                    </article>
+                </div>
+            </div>
+        </section>
+
+        <!-- =========================
+             03 / CONTENT HUB
+        ========================== -->
+        <section id="content" class="content section">
+            <div class="container">
+                <div class="section-heading-row reveal">
+                    <div class="section-heading">
+                        <span class="section-label" data-i18n="content.label">03 / CONTENT HUB</span>
+                        <h2 data-i18n="content.title">Streams, Music &amp; Highlights</h2>
+                        <p data-i18n="content.subtitle">
+                            Hover on desktop for a quick preview, or click any card to watch directly in
+                            the embedded player.
+                        </p>
+                    </div>
+
+                    <div class="filter-tabs" role="tablist" aria-label="Content category filter">
+                        <button class="filter-tab is-active" type="button" role="tab" aria-selected="true" data-filter="all" data-i18n="content.filterAll">All</button>
+                        <button class="filter-tab" type="button" role="tab" aria-selected="false" data-filter="streams" data-i18n="content.filterStreams">Streams</button>
+                        <button class="filter-tab" type="button" role="tab" aria-selected="false" data-filter="music" data-i18n="content.filterMusic">Music &amp; Karaoke</button>
+                        <button class="filter-tab" type="button" role="tab" aria-selected="false" data-filter="intro" data-i18n="content.filterIntro">Intro &amp; Freetalk</button>
+                    </div>
+                </div>
+
+                <div id="videoGrid" class="video-grid"></div>
+
+                <div class="section-cta reveal">
+                    <a
+                        href="https://www.youtube.com/@nephthyaanya/streams"
+                        class="btn btn-secondary"
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        data-i18n="content.watchAll"
+                    >
+                        Visit Full YouTube Channel
+                    </a>
+                </div>
+            </div>
+        </section>
+
+        <!-- =========================
+             04 / STREAM SCHEDULE
+        ========================== -->
+        <section id="schedule" class="schedule section">
+            <div class="container">
+                <div class="section-heading-row reveal">
+                    <div class="section-heading">
+                        <span class="section-label" data-i18n="schedule.label">04 / STREAM SCHEDULE</span>
+                        <h2 data-i18n="schedule.title">Typical Weekly Rhythm</h2>
+                        <p data-i18n="schedule.subtitle">
+                            Static reference schedule — check X (@Nephnyaa) or YouTube Community for live
+                            weekly updates and surprise streams.
+                        </p>
+                    </div>
+
+                    <div class="tz-switcher" role="group" aria-label="Timezone selector">
+                        <span class="tz-label" data-i18n="schedule.tzLabel">Display Timezone:</span>
+                        <div class="tz-buttons">
+                            <button class="tz-btn is-active" type="button" data-tz="WIB" data-offset="7">WIB</button>
+                            <button class="tz-btn" type="button" data-tz="WITA" data-offset="8">WITA</button>
+                            <button class="tz-btn" type="button" data-tz="WIT" data-offset="9">WIT</button>
+                            <button class="tz-btn" type="button" data-tz="UTC" data-offset="0">UTC</button>
+                        </div>
+                    </div>
+                </div>
+
+                <div id="scheduleGrid" class="schedule-grid"></div>
+            </div>
+        </section>
+
+        <!-- =========================
+             05 / CHARACTER SHOWCASE & 3D PEDESTAL
+        ========================== -->
+        <section id="showcase" class="showcase section">
+            <div class="container showcase-container">
+                <div class="showcase-stage reveal">
+                    <div id="showcasePedestal" class="showcase-image tilt-card" data-tilt-max="12">
+                        <div class="card-glare" aria-hidden="true"></div>
+                        <div class="pedestal-orbit" aria-hidden="true"></div>
+                        <div class="showcase-glow" aria-hidden="true"></div>
+
+                        <picture id="showcasePicture">
+                            <source id="showcaseSourceWebp" srcset="assets/images/character/nephthya-showcase.webp" type="image/webp">
+                            <img
+                                id="showcaseMainImg"
+                                src="assets/images/character/nephthya-showcase.png"
+                                alt="Nephthya Anya Character Artwork"
+                                width="392"
+                                height="467"
+                                loading="lazy"
+                                decoding="async"
+                                class="showcase-character"
+                            >
+                        </picture>
+
+                        <button
+                            id="openLightboxBtn"
+                            class="lightbox-trigger"
+                            type="button"
+                            data-i18n="showcase.openLightbox"
+                        >
+                            Inspect Full Artwork
+                        </button>
+                    </div>
+
+                    <div id="galleryThumbs" class="gallery-thumbs" role="group" aria-label="Artwork selector"></div>
+                </div>
+
+                <div class="showcase-content reveal">
+                    <span class="section-label" data-i18n="showcase.label">05 / CHARACTER GALLERY</span>
+                    <h2 data-i18n="showcase.title">Artworks &amp; Expressions</h2>
+                    <p id="showcaseCaption" data-i18n="showcase.subtitle">
+                        Click any artwork to inspect in high-resolution lightbox view, or drag across
+                        the 3D pedestal.
+                    </p>
+
+                    <div class="showcase-details">
+                        <div class="showcase-detail">
+                            <span data-i18n="showcase.design">CHARACTER</span>
+                            <strong>Nephthya Anya</strong>
+                        </div>
+                        <div class="showcase-detail">
+                            <span data-i18n="showcase.artist">ILLUSTRATOR</span>
+                            <strong>@jaeminhohoho</strong>
+                        </div>
+                        <div class="showcase-detail">
+                            <span data-i18n="showcase.rigger">LIVE2D RIGGER</span>
+                            <strong>@AryasetyaKanisu</strong>
+                        </div>
+                        <div class="showcase-detail">
+                            <span data-i18n="showcase.style">THEME</span>
+                            <strong data-i18n="showcase.styleVal">Egyptian Twilight Fantasy</strong>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- =========================
+             06 / COMMUNITY: HASHTAGS & RULES
+        ========================== -->
+        <section id="community" class="community section">
+            <div class="container">
+                <div class="section-heading reveal">
+                    <span class="section-label" data-i18n="community.label">06 / COMMUNITY &amp; RULES</span>
+                    <h2 data-i18n="community.title">Hashtags &amp; Guidelines</h2>
+                    <p data-i18n="community.subtitle">
+                        Click any official hashtag to copy it instantly, and please review UVER ID's
+                        official chat guidelines before joining stream.
+                    </p>
+                </div>
+
+                <div class="community-grid">
+                    <div class="community-panel reveal">
+                        <div class="panel-header">
+                            <h3 data-i18n="community.tagsTitle">Official Hashtags</h3>
+                            <span class="panel-hint" data-i18n="community.tagsHint">Click a tag to copy to clipboard</span>
+                        </div>
+                        <div id="hashtagGrid" class="hashtag-grid"></div>
+                    </div>
+
+                    <div class="community-panel reveal">
+                        <div class="panel-header">
+                            <h3 data-i18n="community.rulesTitle">Official Stream Guidelines (UVER ID)</h3>
+                        </div>
+                        <ol id="rulesList" class="rules-list"></ol>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- =========================
+             07 / SUPPORT (TRAKTEER)
+        ========================== -->
+        <section id="support" class="support section">
+            <div class="container">
+                <div class="support-card tilt-card reveal" data-tilt-max="6">
+                    <div class="card-glare" aria-hidden="true"></div>
+                    <div class="support-copy">
+                        <span class="section-label" data-i18n="support.label">07 / SUPPORT</span>
+                        <h2 data-i18n="support.title">Treat the Goddess on Trakteer</h2>
+                        <p data-i18n="support.desc">
+                            Enjoying the streams, covers, and chaotic adventures? Support Nephthya Anya
+                            directly via Trakteer to help fuel future projects, outfits, and late-night
+                            gaming sessions.
+                        </p>
+                    </div>
+                    <div class="support-actions">
+                        <a
+                            href="https://trakteer.id/nephthyaanya/gift"
+                            class="btn btn-primary"
+                            target="_blank"
+                            rel="noopener noreferrer"
+                            data-i18n="support.cta"
+                        >
+                            Support on Trakteer
+                        </a>
+                        <a
+                            href="https://www.youtube.com/@nephthyaanya"
+                            class="btn btn-secondary"
+                            target="_blank"
+                            rel="noopener noreferrer"
+                            data-i18n="support.secondary"
+                        >
+                            Join YouTube Channel
+                        </a>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- =========================
+             08 / SOCIAL MEDIA
+        ========================== -->
+        <section id="social" class="social section">
+            <div class="container">
+                <div class="section-heading reveal">
+                    <span class="section-label" data-i18n="social.label">08 / CONNECT</span>
+                    <h2 data-i18n="social.title">Find Nephthya Online</h2>
+                    <p data-i18n="social.subtitle">
+                        Follow across all platforms for live notifications, clips, art, and daily updates.
+                    </p>
+                </div>
+
+                <div class="social-grid">
+                    <!-- YouTube -->
+                    <a
+                        href="https://www.youtube.com/@nephthyaanya/streams"
+                        class="social-card social-youtube tilt-card reveal"
+                        data-tilt-max="10"
+                        target="_blank"
+                        rel="noopener noreferrer"
+                    >
+                        <svg class="social-icon" viewBox="0 0 24 24" aria-hidden="true">
+                            <path fill="currentColor" d="M23.5 6.2a3.02 3.02 0 0 0-2.12-2.14C19.5 3.5 12 3.5 12 3.5s-7.5 0-9.38.56A3.02 3.02 0 0 0 .5 6.2 31.4 31.4 0 0 0 0 12a31.4 31.4 0 0 0 .5 5.8 3.02 3.02 0 0 0 2.12 2.14c1.88.56 9.38.56 9.38.56s7.5 0 9.38-.56a3.02 3.02 0 0 0 2.12-2.14A31.4 31.4 0 0 0 24 12a31.4 31.4 0 0 0-.5-5.8zM9.6 15.6V8.4l6.3 3.6-6.3 3.6z"/>
+                        </svg>
+                        <strong>YouTube</strong>
+                        <span>@nephthyaanya</span>
+                    </a>
+
+                    <!-- X / Twitter -->
+                    <a
+                        href="https://x.com/Nephnyaa"
+                        class="social-card social-x tilt-card reveal"
+                        data-tilt-max="10"
+                        target="_blank"
+                        rel="noopener noreferrer"
+                    >
+                        <svg class="social-icon" viewBox="0 0 24 24" aria-hidden="true">
+                            <path fill="currentColor" d="M18.244 2.25h3.308l-7.227 8.26 8.502 11.24H16.17l-5.214-6.817L4.99 21.75H1.68l7.73-8.835L1.254 2.25H8.08l4.713 6.231zm-1.161 17.52h1.833L7.084 4.126H5.117z"/>
+                        </svg>
+                        <strong>X (Twitter)</strong>
+                        <span>@Nephnyaa</span>
+                    </a>
+
+                    <!-- Instagram -->
+                    <a
+                        href="https://www.instagram.com/nephthyaanya"
+                        class="social-card social-instagram tilt-card reveal"
+                        data-tilt-max="10"
+                        target="_blank"
+                        rel="noopener noreferrer"
+                    >
+                        <svg class="social-icon" viewBox="0 0 24 24" aria-hidden="true">
+                            <path fill="currentColor" d="M12 2.163c3.204 0 3.584.012 4.85.07 3.252.148 4.771 1.691 4.919 4.919.058 1.265.069 1.645.069 4.849 0 3.205-.012 3.584-.069 4.849-.149 3.225-1.664 4.771-4.919 4.919-1.266.058-1.644.07-4.85.07-3.204 0-3.584-.012-4.849-.07-3.26-.149-4.771-1.699-4.919-4.92-.058-1.265-.07-1.644-.07-4.849 0-3.204.013-3.583.07-4.849.149-3.227 1.664-4.771 4.919-4.919 1.266-.057 1.645-.069 4.849-.069zm0-2.163c-3.259 0-3.667.014-4.947.072-4.358.2-6.78 2.618-6.98 6.98-.059 1.281-.073 1.689-.073 4.948 0 3.259.014 3.668.072 4.948.2 4.358 2.618 6.78 6.98 6.98 1.281.058 1.689.072 4.948.072 3.259 0 3.668-.014 4.948-.072 4.354-.2 6.782-2.618 6.979-6.98.059-1.28.073-1.689.073-4.948 0-3.259-.014-3.667-.072-4.947-.196-4.354-2.617-6.78-6.979-6.98-1.281-.059-1.69-.073-4.949-.073zm0 5.838a6.162 6.162 0 1 0 0 12.324 6.162 6.162 0 0 0 0-12.324zM12 16a4 4 0 1 1 0-8 4 4 0 0 1 0 8zm6.406-11.845a1.44 1.44 0 1 0 0 2.881 1.44 1.44 0 0 0 0-2.881z"/>
+                        </svg>
+                        <strong>Instagram</strong>
+                        <span>@nephthyaanya</span>
+                    </a>
+
+                    <!-- TikTok -->
+                    <a
+                        href="https://vt.tiktok.com/ZSeonbBhv"
+                        class="social-card social-tiktok tilt-card reveal"
+                        data-tilt-max="10"
+                        target="_blank"
+                        rel="noopener noreferrer"
+                    >
+                        <svg class="social-icon" viewBox="0 0 24 24" aria-hidden="true">
+                            <path fill="currentColor" d="M19.59 6.69a4.83 4.83 0 0 1-3.77-4.25V2h-3.45v13.67a2.89 2.89 0 0 1-5.2 1.74 2.89 2.89 0 0 1 2.31-4.64 2.93 2.93 0 0 1 .88.13V9.4a6.84 6.84 0 0 0-1-.05A6.33 6.33 0 0 0 5 20.1a6.34 6.34 0 0 0 10.86-4.43v-7a8.16 8.16 0 0 0 4.77 1.52v-3.4a4.85 4.85 0 0 1-1-.1z"/>
+                        </svg>
+                        <strong>TikTok</strong>
+                        <span>Short Clips</span>
+                    </a>
+
+                    <!-- Trakteer -->
+                    <a
+                        href="https://trakteer.id/nephthyaanya/gift"
+                        class="social-card social-trakteer tilt-card reveal"
+                        data-tilt-max="10"
+                        target="_blank"
+                        rel="noopener noreferrer"
+                    >
+                        <svg class="social-icon" viewBox="0 0 24 24" aria-hidden="true">
+                            <path fill="currentColor" d="M12 21.35l-1.45-1.32C5.4 15.36 2 12.28 2 8.5 2 5.42 4.42 3 7.5 3c1.74 0 3.41.81 4.5 2.09C13.09 3.81 14.76 3 16.5 3 19.58 3 22 5.42 22 8.5c0 3.78-3.4 6.86-8.55 11.54L12 21.35z"/>
+                        </svg>
+                        <strong>Trakteer</strong>
+                        <span>Support &amp; Gift</span>
+                    </a>
+
+                    <!-- Facebook (Clean direct link without YouTube redirect token) -->
+                    <a
+                        href="https://www.facebook.com/search/top?q=Nephthya%20Anya"
+                        class="social-card social-facebook tilt-card reveal"
+                        data-tilt-max="10"
+                        target="_blank"
+                        rel="noopener noreferrer"
+                    >
+                        <svg class="social-icon" viewBox="0 0 24 24" aria-hidden="true">
+                            <path fill="currentColor" d="M22.675 0h-21.35C.597 0 0 .597 0 1.325v21.351C0 23.403.597 24 1.325 24H12.82v-9.294H9.692v-3.622h3.128V8.413c0-3.1 1.893-4.788 4.659-4.788 1.325 0 2.463.099 2.795.143v3.24l-1.918.001c-1.504 0-1.795.715-1.795 1.763v2.313h3.587l-.467 3.622h-3.12V24h6.116c.73 0 1.323-.597 1.323-1.324V1.325C24 .597 23.403 0 22.675 0z"/>
+                        </svg>
+                        <strong>Facebook</strong>
+                        <span>Nephthya Anya</span>
+                    </a>
+                </div>
+            </div>
+        </section>
+
+        <!-- =========================
+             09 / CREDITS & BUSINESS
+        ========================== -->
+        <section id="credits" class="credits section">
+            <div class="container">
+                <div class="section-heading reveal">
+                    <span class="section-label" data-i18n="credits.label">09 / CREDITS &amp; INQUIRIES</span>
+                    <h2 data-i18n="credits.title">Behind the Curtain</h2>
+                    <p data-i18n="credits.subtitle">Creators, agency, and official business contact.</p>
+                </div>
+
+                <div class="credits-grid">
+                    <div class="credit-item reveal">
+                        <span data-i18n="credits.mama">Illustrator (Mama/Papa)</span>
+                        <strong>@jaeminhohoho</strong>
+                    </div>
+                    <div class="credit-item reveal">
+                        <span data-i18n="credits.rigger">Live2D Rigger</span>
+                        <strong>@AryasetyaKanisu</strong>
+                    </div>
+                    <div class="credit-item reveal">
+                        <span data-i18n="credits.agency">Agency</span>
+                        <a href="https://uver-id.carrd.co/" target="_blank" rel="noopener noreferrer">
+                            <strong>UVER ID · PT Ourizone</strong>
+                        </a>
+                    </div>
+                    <div class="credit-item reveal">
+                        <span data-i18n="credits.dev">Website Development</span>
+                        <strong>Rayder Imut</strong>
+                    </div>
+                </div>
+
+                <div class="business-box reveal">
+                    <div>
+                        <h3 data-i18n="credits.bizTitle">Business &amp; Collaboration Inquiries</h3>
+                        <p data-i18n="credits.bizDesc">
+                            For sponsorships, events, or talent collaborations, please reach out to UVER
+                            ID's official management email:
+                        </p>
+                    </div>
+                    <div class="business-actions">
+                        <code id="businessEmail">uverid.official@gmail.com</code>
+                        <button
+                            id="copyEmailBtn"
+                            class="btn btn-secondary btn-sm"
+                            type="button"
+                            data-copy="uverid.official@gmail.com"
+                            data-i18n="credits.copyEmail"
+                        >
+                            Copy Email
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+    </main>
 
     <!-- =========================
-         BACKGROUND MUSIC
+         FOOTER (Properly outside <main>)
     ========================== -->
+    <footer class="footer">
+        <div class="container footer-content">
+            <div class="footer-brand">
+                <span class="footer-logo">☥ NEPHTHYA ANYA</span>
+                <p data-i18n="footer.note">
+                    Unofficial fan-crafted static landing page dedicated to Nephthya Anya (UVER ID).
+                    Created by Rayder Imut.
+                </p>
+            </div>
+            <div class="footer-meta">
+                <p>© 2026 Created by Rayder Imut. All rights reserved.</p>
+            </div>
+        </div>
+    </footer>
 
-    <div
-        class="music-player"
-        aria-label="Background music player"
-    >
-
+    <!-- =========================
+         UPGRADED FLOATING MUSIC PLAYER
+    ========================== -->
+    <div class="music-player" role="region" aria-label="Background music player">
         <audio
             id="backgroundMusic"
             src="assets/audio/background-music.mp3"
@@ -73,664 +800,76 @@
             aria-label="Play background music"
             aria-pressed="false"
         >
-
-            <span
-                class="music-icon"
-                aria-hidden="true"
-            >
-                ♫
+            <span class="music-icon" aria-hidden="true">♫</span>
+            <span class="music-meta">
+                <span class="music-text" data-i18n="music.track">Twilight Theme</span>
+                <span class="music-status">OFF</span>
             </span>
-
-            <span class="music-text">
-                Music
-            </span>
-
-            <span class="music-status">
-                OFF
-            </span>
-
         </button>
 
+        <div class="music-volume-wrap">
+            <label for="musicVolume" class="sr-only">Background music volume</label>
+            <input
+                id="musicVolume"
+                class="music-volume"
+                type="range"
+                min="0"
+                max="100"
+                value="25"
+                aria-label="Background music volume"
+            >
+        </div>
     </div>
 
+    <!-- SCROLL TO TOP BUTTON -->
+    <button
+        id="scrollTopBtn"
+        class="scroll-top-btn"
+        type="button"
+        aria-label="Back to top"
+        title="Back to top"
+    >
+        ↑
+    </button>
 
-    <main>
-
-
-        <!-- =========================
-             HERO
-        ========================== -->
-
-        <section
-            id="home"
-            class="hero"
-        >
-
-            <div class="hero-background"></div>
-
-            <div class="container hero-container">
-
-
-                <div class="hero-content">
-
-                    <p class="hero-subtitle">
-                        VIRTUAL CREATOR
-                    </p>
-
-                    <h1 class="hero-title">
-                        Nephthya Anya
-                    </h1>
-
-                    <p class="hero-description">
-                        Twilight's Shroud of The Endless Sky,
-                        I'm Nephthya Anya the corrupted Goddess
-                        from Uver ID Third Gen. A split persona
-                        Vtuber. it is a pleasure to meet you.
-                    </p>
-
-                    <div class="hero-buttons">
-
-                        <a
-                            href="https://www.youtube.com/@nephthyaanya"
-                            class="btn btn-primary"
-                            target="_blank"
-                            rel="noopener noreferrer"
-                        >
-                            Watch Now
-                        </a>
-
-                        <a
-                            href="#about"
-                            class="btn btn-secondary"
-                        >
-                            Explore
-                        </a>
-
-                    </div>
-
-                </div>
-
-
-                <div class="hero-character">
-
-                    <div class="character-glow"></div>
-
-                    <img
-                        src="assets/images/character/nephthya-main.png"
-                        alt="Nephthya Anya"
-                        class="main-character"
-                    >
-
-                </div>
-
+    <!-- VIDEO MODAL PLAYER -->
+    <div id="videoModal" class="modal" role="dialog" aria-modal="true" aria-labelledby="videoModalTitle" hidden>
+        <div class="modal-backdrop" data-close-modal="videoModal"></div>
+        <div class="modal-dialog modal-video">
+            <div class="modal-header">
+                <h3 id="videoModalTitle">Video Player</h3>
+                <button class="modal-close" type="button" data-close-modal="videoModal" aria-label="Close video player">✕</button>
             </div>
-
-        </section>
-
-
-
-        <!-- =========================
-             ABOUT
-        ========================== -->
-
-        <section
-            id="about"
-            class="about section"
-        >
-
-            <div class="container">
-
-                <div class="section-heading">
-
-                    <span class="section-label">
-                        01 / ABOUT
-                    </span>
-
-                    <h2>
-                        Meet Nephthya Anya
-                    </h2>
-
-                    <p>
-                        Get to know the virtual creator behind the screen.
-                    </p>
-
-                </div>
-
-
-                <div class="about-grid">
-
-
-                    <div class="about-image">
-
-                        <img
-                            src="assets/images/character/nephthya-profile.jpg"
-                            alt="Nephthya Anya Profile"
-                            class="profile-image"
-                        >
-
-                    </div>
-
-
-                    <div class="about-content">
-
-                        <h3>
-                            Hello, I'm Nephthya Anya.
-                        </h3>
-
-                        <p>
-                            Welcome to my little corner of the digital universe.
-                            I create gaming content, livestreams, and various
-                            chaotic adventures for everyone to enjoy.
-                        </p>
-
-
-                        <div class="profile-grid">
-
-
-                            <div class="profile-item">
-
-                                <span>
-                                    Name
-                                </span>
-
-                                <strong>
-                                    Nephthya Anya
-                                </strong>
-
-                            </div>
-
-
-                            <div class="profile-item">
-
-                                <span>
-                                    Birthday
-                                </span>
-
-                                <strong>
-                                    secret
-                                </strong>
-
-                            </div>
-
-
-                            <div class="profile-item">
-
-                                <span>
-                                    Debut
-                                </span>
-
-                                <strong>
-                                    2022
-                                </strong>
-
-                            </div>
-
-
-                            <div class="profile-item">
-
-                                <span>
-                                    Fan Name
-                                </span>
-
-                                <strong>
-                                    Mummy
-                                </strong>
-
-                            </div>
-
-
-                        </div>
-
-                    </div>
-
-                </div>
-
+            <div class="modal-video-frame" id="videoModalFrame"></div>
+            <div class="modal-footer">
+                <a id="videoModalLink" href="#" class="btn btn-secondary btn-sm" target="_blank" rel="noopener noreferrer">
+                    Open on YouTube
+                </a>
             </div>
+        </div>
+    </div>
 
-        </section>
-
-
-
-        <!-- =========================
-             CONTENT
-        ========================== -->
-
-        <section
-            id="content"
-            class="content section"
-        >
-
-            <div class="container">
-
-
-                <div class="section-heading">
-
-                    <span class="section-label">
-                        02 / CONTENT
-                    </span>
-
-                    <h2>
-                        Some Fun Livestreams
-                    </h2>
-
-                    <p>
-                        Watch some unforgivable and chaotic livestreams.
-                    </p>
-
-                </div>
-
-
-                <div class="video-grid">
-
-
-                    <!-- VIDEO 1 -->
-
-                    <a
-                        href="https://www.youtube.com/live/4CT8gDHyxZQ?si=iBoJkKkZFUXKS2Jj"
-                        class="video-card"
-                        target="_blank"
-                        rel="noopener noreferrer"
-                    >
-
-                        <div
-                            class="video-thumbnail"
-                            data-video-id="4CT8gDHyxZQ"
-                        >
-
-                            <img
-                                src="https://img.youtube.com/vi/4CT8gDHyxZQ/maxresdefault.jpg"
-                                alt="HOK while acting like a little girl"
-                                loading="lazy"
-                            >
-
-                            <div class="video-preview"></div>
-
-                        </div>
-
-
-                        <div class="video-info">
-
-                            <span class="video-type">
-                                STREAM
-                            </span>
-
-                            <h3>
-                                HOK: My Cute Act While Playing Game
-                            </h3>
-
-                            <p>
-                                A funny time begins.
-                            </p>
-
-                        </div>
-
-                    </a>
-
-
-
-                    <!-- VIDEO 2 -->
-
-                    <a
-                        href="https://www.youtube.com/live/JxPI0Ak5uZk?si=CroKj-YwOjkse8gv"
-                        class="video-card"
-                        target="_blank"
-                        rel="noopener noreferrer"
-                    >
-
-                        <div
-                            class="video-thumbnail"
-                            data-video-id="JxPI0Ak5uZk"
-                        >
-
-                            <img
-                                src="https://img.youtube.com/vi/JxPI0Ak5uZk/maxresdefault.jpg"
-                                alt="What's in your bag"
-                                loading="lazy"
-                            >
-
-                            <div class="video-preview"></div>
-
-                        </div>
-
-
-                        <div class="video-info">
-
-                            <span class="video-type">
-                                STREAM
-                            </span>
-
-                            <h3>
-                                What's in Your Bag??? Review Mummy's Bag
-                            </h3>
-
-                            <p>
-                                Let's review what's in Mummy's bag.
-                            </p>
-
-                        </div>
-
-                    </a>
-
-
-
-                    <!-- VIDEO 3 -->
-
-                    <a
-                        href="https://www.youtube.com/live/AM6Kk2bt0yY?si=tXsENIAKfOR7e42M"
-                        class="video-card"
-                        target="_blank"
-                        rel="noopener noreferrer"
-                    >
-
-                        <div
-                            class="video-thumbnail"
-                            data-video-id="AM6Kk2bt0yY"
-                        >
-
-                            <img
-                                src="https://img.youtube.com/vi/AM6Kk2bt0yY/maxresdefault.jpg"
-                                alt="Where Winds Meet"
-                                loading="lazy"
-                            >
-
-                            <div class="video-preview"></div>
-
-                        </div>
-
-
-                        <div class="video-info">
-
-                            <span class="video-type">
-                                STREAM
-                            </span>
-
-                            <h3>
-                                Where Winds Meet: Explore the New Map
-                            </h3>
-
-                            <p>
-                                Doing some missions and having fun.
-                            </p>
-
-                        </div>
-
-                    </a>
-
-
-                </div>
-
+    <!-- LIGHTBOX ARTWORK MODAL -->
+    <div id="lightboxModal" class="modal" role="dialog" aria-modal="true" aria-labelledby="lightboxTitle" hidden>
+        <div class="modal-backdrop" data-close-modal="lightboxModal"></div>
+        <div class="modal-dialog modal-lightbox">
+            <div class="modal-header">
+                <h3 id="lightboxTitle">Artwork</h3>
+                <button class="modal-close" type="button" data-close-modal="lightboxModal" aria-label="Close artwork viewer">✕</button>
             </div>
-
-        </section>
-
-
-
-        <!-- =========================
-             CHARACTER SHOWCASE
-        ========================== -->
-
-        <section
-            id="showcase"
-            class="showcase section"
-        >
-
-            <div class="container showcase-container">
-
-
-                <div class="showcase-image">
-
-                    <div class="showcase-glow"></div>
-
-                    <img
-                        src="assets/images/character/nephthya-showcase.png"
-                        alt="Nephthya Anya Character Artwork"
-                        class="showcase-character"
-                    >
-
-                </div>
-
-
-
-                <div class="showcase-content">
-
-                    <span class="section-label">
-                        03 / CHARACTER
-                    </span>
-
-                    <h3>
-                        Some Side
-                        <br>
-                        Of Nephthya
-                    </h3>
-
-                    <p>
-                        Discover another side of Nephthya Anya
-                        through her character design, expressions,
-                        and world.
-                    </p>
-
-
-                    <div class="showcase-details">
-
-
-                        <div class="showcase-detail">
-
-                            <span>
-                                DESIGN
-                            </span>
-
-                            <strong>
-                                Nephthya Anya
-                            </strong>
-
-                        </div>
-
-
-                        <div class="showcase-detail">
-
-                            <span>
-                                STYLE
-                            </span>
-
-                            <strong>
-                                Fantasy
-                            </strong>
-
-                        </div>
-
-
-                        <div class="showcase-detail">
-
-                            <span>
-                                STATUS
-                            </span>
-
-                            <strong>
-                                Active VTuber
-                            </strong>
-
-                        </div>
-
-
-                    </div>
-
-                </div>
-
+            <div class="lightbox-body">
+                <img id="lightboxImg" src="" alt="">
+                <p id="lightboxCaption"></p>
             </div>
+        </div>
+    </div>
 
-        </section>
+    <!-- TOAST NOTIFICATION -->
+    <div id="toast" class="toast" role="status" aria-live="polite" aria-atomic="true"></div>
 
-
-
-        <!-- =========================
-             SOCIAL MEDIA
-        ========================== -->
-
-        <section
-            id="social"
-            class="social section"
-        >
-
-            <div class="container">
-
-                <div class="section-heading">
-
-                    <span class="section-label">
-                        04 / SOCIAL
-                    </span>
-
-                    <h2>
-                        Find Me Online
-                    </h2>
-
-                    <p>
-                        Follow Nephthya Anya on social media.
-                    </p>
-
-                </div>
-
-
-                <div class="social-grid">
-
-
-                    <!-- YouTube -->
-
-                    <a
-                        href="https://www.youtube.com/@nephthyaanya/streams"
-                        class="social-card"
-                        target="_blank"
-                        rel="noopener noreferrer"
-                    >
-
-                        <span>
-                            YT
-                        </span>
-
-                        <strong>
-                            YouTube
-                        </strong>
-
-                    </a>
-
-
-                    <!-- Instagram -->
-
-                    <a
-                        href="https://www.instagram.com/nephthyaanya"
-                        class="social-card"
-                        target="_blank"
-                        rel="noopener noreferrer"
-                    >
-
-                        <span>
-                            IG
-                        </span>
-
-                        <strong>
-                            Instagram
-                        </strong>
-
-                    </a>
-
-
-                    <!-- TikTok -->
-
-                    <a
-                        href="https://vt.tiktok.com/ZSeonbBhv"
-                        class="social-card"
-                        target="_blank"
-                        rel="noopener noreferrer"
-                    >
-
-                        <span>
-                            TK
-                        </span>
-
-                        <strong>
-                            TikTok
-                        </strong>
-
-                    </a>
-
-
-                    <!-- Trakteer -->
-
-                    <a
-                        href="https://trakteer.id/nephthyaanya/gift"
-                        class="social-card"
-                        target="_blank"
-                        rel="noopener noreferrer"
-                    >
-
-                        <span>
-                            TR
-                        </span>
-
-                        <strong>
-                            Trakteer
-                        </strong>
-
-                    </a>
-
-
-                    <!-- Facebook -->
-
-                    <a
-                        href="https://www.youtube.com/redirect?event=channel_description&redir_token=QUM4Zm9rU3RsanNrNTgtaS1ONzFyVXlfZXdvTnxBR3JiS2FrME93TTNFUWt5SWxaUWc4MjhaZnVFQmRBYkRIVjlhaGpobS1ZeUxmLUhQdzlHUV9ZMWlsWFFLLU5FVDR4TzhJYW9HX2R2YXBwV3hFTzdkUld5aG5zZFlvRHVDU1Fk&q=https%3A%2F%2Fm.facebook.com%2Fprofile.php%3Fref%3Dbookmarks"
-                        class="social-card"
-                        target="_blank"
-                        rel="noopener noreferrer"
-                    >
-
-                        <span>
-                            FB
-                        </span>
-
-                        <strong>
-                            Facebook
-                        </strong>
-
-                    </a>
-
-
-                </div>
-
-            </div>
-
-        </section>
-
-
-
-        <!-- =========================
-             FOOTER
-        ========================== -->
-
-        <footer class="footer">
-
-            <div class="container">
-
-                <div class="footer-content">
-
-                    <h2>
-                        Nephthya Anya
-                    </h2>
-
-                    <p>
-                        © 2026 Create by Rayder Imut.
-                        All rights reserved.
-                    </p>
-
-                </div>
-
-            </div>
-
-        </footer>
-
-
-    </main>
-
-
+    <!-- SCRIPTS -->
+    <script src="js/data.js"></script>
+    <script src="js/scene3d.js"></script>
     <script src="js/script.js"></script>
-
 </body>
 </html>

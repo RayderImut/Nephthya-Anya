@@ -2,7 +2,7 @@ name: Sync Nephthya Anya YouTube Videos
 
 on:
   schedule:
-    # Runs automatically every 6 hours to fetch newly uploaded YouTube videos
+    # Runs automatically every 6 hours to fetch newly uploaded YouTube videos & subscriber count
     - cron: "0 */6 * * *"
   workflow_dispatch:
 
@@ -16,103 +16,181 @@ jobs:
       - name: Checkout repository
         uses: actions/checkout@v4
 
-      - name: Fetch YouTube RSS feed and update data/videos.json
+      - name: Fetch YouTube metadata & latest videos into data/videos.json
         run: |
           python3 - <<'EOF'
-          import json, re, urllib.request, xml.etree.ElementTree as ET
+          import json, re, time, urllib.request, urllib.error, xml.etree.ElementTree as ET
           from datetime import datetime, timezone
 
           HANDLE = "nephthyaanya"
           DATA_PATH = "data/videos.json"
+          HEADERS = {
+              "User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0.0.0 Safari/537.36",
+              "Accept-Language": "en-US,en;q=0.9"
+          }
+
+          def fetch_text(url, retries=3, delay=2.0):
+              last_err = None
+              for attempt in range(retries):
+                  try:
+                      req = urllib.request.Request(url, headers=HEADERS)
+                      with urllib.request.urlopen(req, timeout=20) as resp:
+                          return resp.read().decode("utf-8", errors="ignore")
+                  except Exception as err:
+                      last_err = err
+                      if attempt < retries - 1:
+                          time.sleep(delay * (attempt + 1))
+              raise last_err
 
           try:
               existing = json.load(open(DATA_PATH, encoding="utf-8"))
           except Exception:
-              existing = {"channelHandle": HANDLE, "channelId": "", "videos": []}
+              existing = {"channelHandle": HANDLE, "channelId": "", "subscriberCount": "4.3K+", "videos": []}
 
           channel_id = existing.get("channelId", "").strip()
-          subscriber_count = existing.get("subscriberCount", "4.3K+").strip()
+          subscriber_count = existing.get("subscriberCount", "4.3K+").strip() or "4.3K+"
 
-          # Always fetch handle page to update live public subscriber count (and resolve channel ID if needed)
+          # 1. Fetch main channel page for Channel ID and live public subscriber count
           try:
-              req = urllib.request.Request(
-                  f"https://www.youtube.com/@{HANDLE}",
-                  headers={"User-Agent": "Mozilla/5.0", "Accept-Language": "en-US,en;q=0.9"}
-              )
-              html = urllib.request.urlopen(req, timeout=20).read().decode("utf-8", errors="ignore")
+              home_html = fetch_text(f"https://www.youtube.com/@{HANDLE}")
               if not channel_id:
-                  m = re.search(r'"externalId"\s*:\s*"(UC[a-zA-Z0-9_-]{22})"', html) or \
-                      re.search(r'channel_id=(UC[a-zA-Z0-9_-]{22})', html)
+                  m = (
+                      re.search(r'"externalId"\s*:\s*"(UC[a-zA-Z0-9_-]{22})"', home_html)
+                      or re.search(r'channel_id=(UC[a-zA-Z0-9_-]{22})', home_html)
+                      or re.search(r'"browseId"\s*:\s*"(UC[a-zA-Z0-9_-]{22})"', home_html)
+                  )
                   if m:
                       channel_id = m.group(1)
+
               sub_match = (
-                  re.search(r'"subscriberCountText"\s*:\s*\{"accessibility":\{"accessibilityData":\{"label":"([\d.,]+\s*[KMB]?)\s+subscribers"', html, re.I)
-                  or re.search(r'"simpleText"\s*:\s*"([\d.,]+\s*[KMB]?)\s+subscribers"', html, re.I)
-                  or re.search(r'"content"\s*:\s*"([\d.,]+\s*[KMB]?)\s+subscribers"', html, re.I)
+                  re.search(r'"subscriberCountText"\s*:\s*\{"accessibility":\{"accessibilityData":\{"label":"([\d.,]+\s*[KMB]?)\s+subscribers"', home_html, re.I)
+                  or re.search(r'"simpleText"\s*:\s*"([\d.,]+\s*[KMB]?)\s+subscribers"', home_html, re.I)
+                  or re.search(r'"content"\s*:\s*"([\d.,]+\s*[KMB]?)\s+subscribers"', home_html, re.I)
               )
               if sub_match:
                   raw_count = sub_match.group(1).replace(" ", "")
                   subscriber_count = raw_count if raw_count.endswith("+") else f"{raw_count}+"
           except Exception as exc:
-              print(f"Warning: could not fetch channel metadata: {exc}")
+              print(f"Warning: channel page fetch failed: {exc}")
 
-          if not channel_id:
-              raise RuntimeError("Could not resolve YouTube channel ID automatically.")
-
-          rss_url = f"https://www.youtube.com/feeds/videos.xml?channel_id={channel_id}"
-          req = urllib.request.Request(rss_url, headers={"User-Agent": "Mozilla/5.0"})
-          xml_bytes = urllib.request.urlopen(req, timeout=20).read()
-          root = ET.fromstring(xml_bytes)
-
-          ns = {
-              "atom": "http://www.w3.org/2005/Atom",
-              "yt": "http://www.youtube.com/xml/schemas/2015",
-              "media": "http://search.yahoo.com/mrss/"
-          }
-
-          def classify(title):
-              low = title.lower()
+          def classify(title, default_type="streams"):
+              low = (title or "").lower()
               if any(k in low for k in ["karaoke", "cover", "song", "singing", "nyanyi", "musik", "mv"]):
                   return "music", {"en": "MUSIC", "id": "MUSIK"}
               if any(k in low for k in ["freetalk", "zatsudan", "intro", "q&a", "debut", "ngobrol"]):
                   return "intro", {"en": "FREETALK", "id": "FREETALK"}
-              return "streams", {"en": "LATEST", "id": "TERBARU"}
+              if default_type == "streams":
+                  return "streams", {"en": "LATEST", "id": "TERBARU"}
+              return "streams", {"en": "VIDEO", "id": "VIDEO"}
 
           synced = []
-          for entry in root.findall("atom:entry", ns)[:12]:
-              vid = entry.findtext("yt:videoId", default="", namespaces=ns).strip()
-              title = entry.findtext("atom:title", default="", namespaces=ns).strip()
-              published = entry.findtext("atom:published", default="", namespaces=ns).strip()
-              link_el = entry.find("atom:link", ns)
-              url = link_el.attrib.get("href", f"https://www.youtube.com/watch?v={vid}") if link_el is not None else f"https://www.youtube.com/watch?v={vid}"
-              if not vid or not title:
-                  continue
-              category, badge = classify(title)
-              synced.append({
-                  "id": vid,
-                  "url": url,
-                  "category": category,
-                  "badge": badge,
-                  "title": {"en": title, "id": title},
-                  "description": {
-                      "en": f"Published {published[:10]} on Nephthya Anya Ch. [ UVER ID ].",
-                      "id": f"Diunggah {published[:10]} di Nephthya Anya Ch. [ UVER ID ]."
-                  },
-                  "game": published[:10],
-                  "published": published
-              })
+          seen_ids = set()
+
+          # 2. Primary source: YouTube public RSS feed (with retry)
+          if channel_id:
+              try:
+                  rss_xml = fetch_text(f"https://www.youtube.com/feeds/videos.xml?channel_id={channel_id}", retries=2, delay=2.0)
+                  root = ET.fromstring(rss_xml.encode("utf-8"))
+                  ns = {
+                      "atom": "http://www.w3.org/2005/Atom",
+                      "yt": "http://www.youtube.com/xml/schemas/2015"
+                  }
+                  for entry in root.findall("atom:entry", ns)[:12]:
+                      vid = entry.findtext("yt:videoId", default="", namespaces=ns).strip()
+                      title = entry.findtext("atom:title", default="", namespaces=ns).strip()
+                      published = entry.findtext("atom:published", default="", namespaces=ns).strip()
+                      link_el = entry.find("atom:link", ns)
+                      url = link_el.attrib.get("href", f"https://www.youtube.com/watch?v={vid}") if link_el is not None else f"https://www.youtube.com/watch?v={vid}"
+                      if not vid or not title or vid in seen_ids:
+                          continue
+                      seen_ids.add(vid)
+                      category, badge = classify(title)
+                      synced.append({
+                          "id": vid,
+                          "url": url,
+                          "category": category,
+                          "badge": badge,
+                          "title": {"en": title, "id": title},
+                          "description": {
+                              "en": f"Published {published[:10]} on Nephthya Anya Ch. [ UVER ID ].",
+                              "id": f"Diunggah {published[:10]} di Nephthya Anya Ch. [ UVER ID ]."
+                          },
+                          "game": published[:10],
+                          "published": published
+                      })
+                  print(f"Fetched {len(synced)} videos via RSS.")
+              except Exception as exc:
+                  print(f"RSS unavailable ({exc}), falling back to ytInitialData scraping...")
+
+          # 3. Reliable fallback: parse ytInitialData from /streams and /videos pages
+          def extract_from_tab(tab_name, limit=8):
+              found = []
+              try:
+                  page_html = fetch_text(f"https://www.youtube.com/@{HANDLE}/{tab_name}", retries=2, delay=2.0)
+                  m = re.search(r'var ytInitialData\s*=\s*(\{.*?\});</script>', page_html)
+                  if not m:
+                      return found
+                  data = json.loads(m.group(1))
+
+                  def walk(obj):
+                      if isinstance(obj, dict):
+                          if "videoRenderer" in obj and isinstance(obj["videoRenderer"], dict):
+                              yield obj["videoRenderer"]
+                          for v in obj.values():
+                              yield from walk(v)
+                      elif isinstance(obj, list):
+                          for item in obj:
+                              yield from walk(item)
+
+                  for vr in walk(data):
+                      vid = vr.get("videoId", "").strip()
+                      if not vid or vid in seen_ids:
+                          continue
+                      runs = vr.get("title", {}).get("runs") or []
+                      title = runs[0].get("text", "").strip() if runs else vr.get("title", {}).get("simpleText", "").strip()
+                      if not title:
+                          continue
+                      pub_text = vr.get("publishedTimeText", {}).get("simpleText", "").strip()
+                      seen_ids.add(vid)
+                      category, badge = classify(title, default_type="streams")
+                      found.append({
+                          "id": vid,
+                          "url": f"https://www.youtube.com/watch?v={vid}",
+                          "category": category,
+                          "badge": badge,
+                          "title": {"en": title, "id": title},
+                          "description": {
+                              "en": f"{pub_text} on Nephthya Anya Ch. [ UVER ID ]." if pub_text else "Latest on Nephthya Anya Ch. [ UVER ID ].",
+                              "id": f"{pub_text} di Nephthya Anya Ch. [ UVER ID ]." if pub_text else "Terbaru di Nephthya Anya Ch. [ UVER ID ]."
+                          },
+                          "game": pub_text or tab_name.title()
+                      })
+                      if len(found) >= limit:
+                          break
+              except Exception as exc:
+                  print(f"Warning: tab /{tab_name} parse failed: {exc}")
+              return found
+
+          if len(synced) < 6:
+              synced.extend(extract_from_tab("streams", limit=8))
+              synced.extend(extract_from_tab("videos", limit=4))
+              synced = synced[:12]
+              print(f"Total synced videos after ytInitialData fallback: {len(synced)}")
+
+          # Preserve previous videos if both live sources failed temporarily
+          final_videos = synced if synced else existing.get("videos", [])
 
           out = {
               "channelHandle": HANDLE,
               "channelId": channel_id,
               "subscriberCount": subscriber_count,
               "updatedAt": datetime.now(timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ"),
-              "videos": synced
+              "videos": final_videos
           }
           with open(DATA_PATH, "w", encoding="utf-8") as f:
               json.dump(out, f, ensure_ascii=False, indent=2)
               f.write("\n")
-          print(f"Synced {len(synced)} videos & subscriberCount={subscriber_count} for {channel_id}")
+          print(f"Saved data/videos.json: channelId={channel_id}, subscriberCount={subscriber_count}, videos={len(final_videos)}")
           EOF
 
       - name: Commit and push updated data/videos.json if changed
@@ -121,8 +199,8 @@ jobs:
             git config user.name "github-actions[bot]"
             git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
             git add data/videos.json
-            git commit -m "chore: auto-sync latest YouTube videos for Nephthya Anya"
+            git commit -m "chore: auto-sync latest YouTube videos & community count"
             git push
           else
-            echo "No new videos found."
+            echo "No changes to data/videos.json."
           fi

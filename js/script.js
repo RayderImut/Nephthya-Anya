@@ -182,12 +182,13 @@
         document.querySelectorAll(".tilt-card").forEach(bindTiltCard);
     }
 
-    // Live2D-style global cursor tracking + organic breathing on the main hero character
+    // Fallback 2.5D cursor tracking only when WebGL #live2dCanvas is unavailable
+    const live2dCanvas = document.getElementById("live2dCanvas");
     const heroStageInner = document.getElementById("heroStageInner");
     const mainCharacterImg = document.querySelector(".main-character");
     const characterGlow = document.querySelector(".character-glow");
 
-    if (heroStageInner && mainCharacterImg && !reducedMotion) {
+    if (!live2dCanvas && heroStageInner && mainCharacterImg && !reducedMotion) {
         let targetX = 0;
         let targetY = 0;
         let curX = 0;

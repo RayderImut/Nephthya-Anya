@@ -193,16 +193,16 @@ window.NEPHTHYA_DATA = {
 
     gallery: [
         {
-            webp: "assets/images/character/nephthya-main.webp",
-            fallback: "assets/images/character/nephthya-main.png",
-            width: 938,
-            height: 872,
-            title: { en: "Primary Live2D Key Visual", id: "Visual Utama Live2D" },
+            webp: "assets/images/character/nephthya-live2d.webp",
+            fallback: "assets/images/character/nephthya-live2d.png",
+            width: 584,
+            height: 960,
+            title: { en: "Summer Beach Pink Outfit", id: "Outfit Pantai Summer Pink" },
             caption: {
-                en: "Nephthya Anya's signature form blending celestial Egyptian motifs with a modern school-inspired silhouette.",
-                id: "Wujud utama Nephthya Anya yang memadukan motif Dewi Mesir dengan gaya modern."
+                en: "Nephthya Anya in her pastel pink summer beach attire with sheer cardigan, hibiscus accent, and gold Ankh pendant.",
+                id: "Nephthya Anya dalam balutan busana pantai summer warna merah muda pastel dengan outer tipis, aksen bunga hibiscus, dan kalung Ankh emas."
             },
-            tag: { en: "KEY ART", id: "KEY ART" }
+            tag: { en: "SUMMER PINK", id: "SUMMER PINK" }
         },
         {
             webp: "assets/images/character/nephthya-showcase.webp",

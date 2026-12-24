@@ -222,13 +222,20 @@
                         <div class="stage-ring stage-ring-inner" aria-hidden="true"></div>
                         <div class="character-glow" aria-hidden="true"></div>
 
-                        <picture>
-                            <source srcset="assets/images/character/nephthya-main.webp" type="image/webp">
+                        <canvas
+                            id="live2dCanvas"
+                            class="live2d-canvas"
+                            role="img"
+                            aria-label="Nephthya Anya — Interactive Summer Pink Live2D-style Character (follows your cursor)"
+                        ></canvas>
+
+                        <picture id="live2dFallback">
+                            <source srcset="assets/images/character/nephthya-live2d.webp" type="image/webp">
                             <img
-                                src="assets/images/character/nephthya-main.png"
-                                alt="Nephthya Anya — UVER ID 3rd Generation VTuber Key Visual"
-                                width="938"
-                                height="872"
+                                src="assets/images/character/nephthya-live2d.png"
+                                alt="Nephthya Anya — UVER ID 3rd Generation VTuber Summer Pink Outfit"
+                                width="584"
+                                height="960"
                                 fetchpriority="high"
                                 decoding="async"
                                 class="main-character"
@@ -870,6 +877,7 @@
     <!-- SCRIPTS -->
     <script src="js/data.js"></script>
     <script src="js/scene3d.js"></script>
+    <script src="js/live2d-rig.js"></script>
     <script src="js/script.js"></script>
 </body>
 </html>

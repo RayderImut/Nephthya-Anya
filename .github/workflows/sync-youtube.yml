@@ -58,6 +58,7 @@ jobs:
               cmd = [
                   "yt-dlp",
                   "--flat-playlist",
+                  "--extractor-args", "youtubetab:approximate_date",
                   "--playlist-end", str(limit),
                   "--dump-single-json",
                   "--no-warnings",
@@ -68,6 +69,28 @@ jobs:
                   print(f"Warning: yt-dlp /{tab} failed: {res.stderr.strip()[:200]}")
                   return {}
               return json.loads(res.stdout)
+
+          def extract_date(entry, vid):
+              for key in ("release_date", "upload_date"):
+                  val = str(entry.get(key) or "").strip()
+                  if len(val) == 8 and val.isdigit():
+                      return f"{val[:4]}-{val[4:6]}-{val[6:8]}"
+              for key in ("release_timestamp", "timestamp"):
+                  ts = entry.get(key)
+                  if isinstance(ts, (int, float)) and ts > 0:
+                      return datetime.fromtimestamp(ts, tz=timezone.utc).strftime("%Y-%m-%d")
+              # Fallback: quick metadata lookup for exact date
+              try:
+                  res = subprocess.run(
+                      ["yt-dlp", "--skip-download", "--no-warnings", "--print", "%(release_date,upload_date)s", f"https://www.youtube.com/watch?v={vid}"],
+                      capture_output=True, text=True, timeout=20
+                  )
+                  raw = (res.stdout or "").strip().splitlines()[0] if res.stdout else ""
+                  if len(raw) == 8 and raw.isdigit():
+                      return f"{raw[:4]}-{raw[4:6]}-{raw[6:8]}"
+              except Exception:
+                  pass
+              return ""
 
           channel_id = existing.get("channelId", "UC2EuxVDjpoEd-wdEmz5nfOA") or "UC2EuxVDjpoEd-wdEmz5nfOA"
           subscriber_count = existing.get("subscriberCount", "4.3K+") or "4.3K+"
@@ -92,6 +115,7 @@ jobs:
                       continue
                   seen.add(vid)
                   category, badge = classify(title, tab)
+                  published = extract_date(entry, vid)
                   views = entry.get("view_count")
                   meta_label = f"{views:,} views" if isinstance(views, int) and views > 0 else ("Livestream" if tab == "streams" else "Video")
                   synced.append({
@@ -104,7 +128,8 @@ jobs:
                           "en": f"Latest {tab[:-1]} on Nephthya Anya Ch. [ UVER ID ].",
                           "id": f"Konten terbaru di Nephthya Anya Ch. [ UVER ID ]."
                       },
-                      "game": meta_label
+                      "game": meta_label,
+                      "published": published
                   })
 
           final_videos = synced[:12] if synced else existing.get("videos", [])

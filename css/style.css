@@ -1090,6 +1090,24 @@ section[id] {
     color: var(--text-secondary);
 }
 
+.video-date {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    margin-top: auto;
+    padding-top: 14px;
+    font-size: 0.76rem;
+    font-weight: 700;
+    letter-spacing: 0.05em;
+    color: var(--accent-gold);
+}
+
+.video-date::before {
+    content: "📅";
+    font-size: 0.78rem;
+    opacity: 0.9;
+}
+
 /* =========================================================
    04 / STREAM SCHEDULE
 ========================================================= */

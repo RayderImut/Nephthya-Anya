@@ -29,10 +29,11 @@ window.NEPHTHYA_DATA = {
                 id: "Where Winds Meet │ Weekly Yuk!"
             },
             description: {
-                en: "Latest Where Winds Meet weekly dungeon clears and co-op action (Dec 14, 2026).",
-                id: "Livestream terbaru mabar weekly dungeon & aksi seru di Where Winds Meet (14 Des 2026)."
+                en: "Latest Where Winds Meet weekly dungeon clears and co-op action.",
+                id: "Livestream terbaru mabar weekly dungeon & aksi seru di Where Winds Meet."
             },
-            game: "2026-12-14 · Where Winds Meet"
+            game: "Where Winds Meet",
+            published: "2026-12-14"
         },
         {
             id: "O4YOg6__9ZY",
@@ -44,10 +45,11 @@ window.NEPHTHYA_DATA = {
                 id: "Where Winds Meet │ Weekly Yuk (Support & Buff)"
             },
             description: {
-                en: "Wuxia open-world weekly quests, team buffs, and chaotic battles (Dec 7, 2026).",
-                id: "Eksplorasi wuxia, bantu buff tim, dan pertarungan seru bersama Mummy (7 Des 2026)."
+                en: "Wuxia open-world weekly quests, team buffs, and chaotic battles.",
+                id: "Eksplorasi wuxia, bantu buff tim, dan pertarungan seru bersama Mummy."
             },
-            game: "2026-12-07 · Where Winds Meet"
+            game: "Where Winds Meet",
+            published: "2026-12-07"
         },
         {
             id: "DgJOSenyStI",
@@ -59,10 +61,11 @@ window.NEPHTHYA_DATA = {
                 id: "Freetalk │ Wih Udah Desember Aja Nih"
             },
             description: {
-                en: "Cozy December chatting stream catching up with Mummy (Dec 3, 2026).",
-                id: "Obrolan santai awal Desember dan cerita keseharian bersama para Mummy (3 Des 2026)."
+                en: "Cozy December chatting stream catching up with Mummy.",
+                id: "Obrolan santai awal Desember dan cerita keseharian bersama para Mummy."
             },
-            game: "2026-12-03 · Freetalk"
+            game: "Freetalk",
+            published: "2026-12-03"
         },
         {
             id: "KmtePjylx94",
@@ -74,10 +77,11 @@ window.NEPHTHYA_DATA = {
                 id: "Raft │ Berpetualang di Laut Bersama Bebeb-bebeb Ku"
             },
             description: {
-                en: "Chaotic ocean survival co-op sailing and building on Raft (Dec 3, 2026).",
-                id: "Petualangan survival laut penuh kekacauan dan tawa di Raft (3 Des 2026)."
+                en: "Chaotic ocean survival co-op sailing and building on Raft.",
+                id: "Petualangan survival laut penuh kekacauan dan tawa di Raft."
             },
-            game: "2026-12-03 · Raft"
+            game: "Raft",
+            published: "2026-12-03"
         },
         {
             id: "h81YETZBNf0",
@@ -89,10 +93,11 @@ window.NEPHTHYA_DATA = {
                 id: "DEVOUR │ Uji Nyali, Apa Nyali Hantunya yang Diuji?"
             },
             description: {
-                en: "Co-op horror survival filled with screams and unexpected comedy (Nov 13, 2026).",
-                id: "Mabar horor uji nyali penuh teriakan dan momen kocak tak terduga (13 Nov 2026)."
+                en: "Co-op horror survival filled with screams and unexpected comedy.",
+                id: "Mabar horor uji nyali penuh teriakan dan momen kocak tak terduga."
             },
-            game: "2026-11-13 · DEVOUR"
+            game: "DEVOUR",
+            published: "2026-11-13"
         },
         {
             id: "6adOjyng4fA",
@@ -104,10 +109,11 @@ window.NEPHTHYA_DATA = {
                 id: "Karaoke │ Malming Sendirian Ya? Sini Aku Temenin Nyanyi"
             },
             description: {
-                en: "Latest Saturday night karaoke session keeping Mummy company (Nov 7, 2026).",
-                id: "Sesi karaoke malam Minggu terbaru menemani para Mummy dengan lagu pilihan (7 Nov 2026)."
+                en: "Latest Saturday night karaoke session keeping Mummy company.",
+                id: "Sesi karaoke malam Minggu terbaru menemani para Mummy dengan lagu pilihan."
             },
-            game: "2026-11-07 · Karaoke"
+            game: "Karaoke",
+            published: "2026-11-07"
         },
         {
             id: "CSXqVb9A5NI",
@@ -119,10 +125,11 @@ window.NEPHTHYA_DATA = {
                 id: "Honor of Kings │ Push Rank Bareng Nephthya"
             },
             description: {
-                en: "Competitive Honor of Kings ranked matches and clutch moments (Nov 4, 2026).",
-                id: "Sesi push rank Honor of Kings penuh aksi dan momen clutch seru (4 Nov 2026)."
+                en: "Competitive Honor of Kings ranked matches and clutch moments.",
+                id: "Sesi push rank Honor of Kings penuh aksi dan momen clutch seru."
             },
-            game: "2026-11-04 · Honor of Kings"
+            game: "Honor of Kings",
+            published: "2026-11-04"
         },
         {
             id: "bU865hioO7I",
@@ -134,10 +141,11 @@ window.NEPHTHYA_DATA = {
                 id: "Karaoke │ Idol Mencari Panggung"
             },
             description: {
-                en: "Live singing stream packed with anime hits, ballads, and banter (Oct 20, 2026).",
-                id: "Sesi menyanyi santai penuh lagu favorit dan interaksi hangat bersama chat (20 Okt 2026)."
+                en: "Live singing stream packed with anime hits, ballads, and banter.",
+                id: "Sesi menyanyi santai penuh lagu favorit dan interaksi hangat bersama chat."
             },
-            game: "2026-10-20 · Karaoke"
+            game: "Karaoke",
+            published: "2026-10-20"
         },
         {
             id: "88yUcBrGaW4",
@@ -152,7 +160,8 @@ window.NEPHTHYA_DATA = {
                 en: "Emotional vocal cover of Islet feat. 倚水 performed by Nephthya Anya.",
                 id: "Cover vokal penuh penghayatan dari lagu Islet feat. 倚水 oleh Nephthya Anya."
             },
-            game: "Vocal Cover"
+            game: "Vocal Cover",
+            published: "2023-12-31"
         },
         {
             id: "05umKzsJV48",
@@ -164,10 +173,11 @@ window.NEPHTHYA_DATA = {
                 id: "Freetalk │ Sambil Kerja"
             },
             description: {
-                en: "Relaxed work-along freetalk stream with Nephthya (Nov 10, 2026).",
-                id: "Obrolan santai menemani kerja atau nugas bareng Nephthya (10 Nov 2026)."
+                en: "Relaxed work-along freetalk stream with Nephthya.",
+                id: "Obrolan santai menemani kerja atau nugas bareng Nephthya."
             },
-            game: "2026-11-10 · Freetalk"
+            game: "Freetalk",
+            published: "2026-11-10"
         },
         {
             id: "JxPI0Ak5uZk",
@@ -182,7 +192,8 @@ window.NEPHTHYA_DATA = {
                 en: "Inspecting community submissions and rating what Mummy carries daily.",
                 id: "Mengintip isi tas para Mummy bersama-sama dengan reaksi kocak."
             },
-            game: "Community Review"
+            game: "Community Review",
+            published: "2026-08-23"
         },
         {
             id: "6-301VTD3-s",
@@ -197,7 +208,8 @@ window.NEPHTHYA_DATA = {
                 en: "Quick Q&A covering Nephthya's favorites, skills, fears, and dreams.",
                 id: "Tanya-jawab singkat tentang hal favorit, bakat, ketakutan, dan mimpi Nephthya."
             },
-            game: "Introduction"
+            game: "Introduction",
+            published: "2022-03-09"
         }
     ],
 

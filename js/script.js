@@ -462,10 +462,11 @@
                         badge: cls.badge,
                         title: { en: title, id: title },
                         description: {
-                            en: pubDate ? `Published ${pubDate} on Nephthya Anya Ch. [ UVER ID ].` : "Latest upload on Nephthya Anya Ch. [ UVER ID ].",
-                            id: pubDate ? `Diunggah ${pubDate} di Nephthya Anya Ch. [ UVER ID ].` : "Unggahan terbaru di Nephthya Anya Ch. [ UVER ID ]."
+                            en: "Latest upload on Nephthya Anya Ch. [ UVER ID ].",
+                            id: "Unggahan terbaru di Nephthya Anya Ch. [ UVER ID ]."
                         },
-                        game: pubDate || "YouTube"
+                        game: "YouTube",
+                        published: pubDate
                     };
                 })
                 .filter(Boolean);
@@ -476,6 +477,26 @@
                 renderVideos();
             }
         } catch (e) {}
+    }
+
+    function formatVideoDate(rawDate, lang) {
+        if (!rawDate) return "";
+        const match = String(rawDate).match(/(\d{4})-(\d{2})-(\d{2})/);
+        if (!match) return "";
+        const dt = new Date(Date.UTC(Number(match[1]), Number(match[2]) - 1, Number(match[3])));
+        if (Number.isNaN(dt.getTime())) return "";
+        return new Intl.DateTimeFormat(lang === "id" ? "id-ID" : "en-US", {
+            day: "numeric",
+            month: "short",
+            year: "numeric",
+            timeZone: "UTC"
+        }).format(dt);
+    }
+
+    function resolveVideoDate(video) {
+        if (video.published) return video.published;
+        const fallback = DATA.videos.find((v) => v.id === video.id);
+        return (fallback && fallback.published) || "";
     }
 
     function renderVideos() {
@@ -496,6 +517,7 @@
             const title = video.title[currentLang] || video.title.en;
             const desc = video.description[currentLang] || video.description.en;
             const badge = video.badge[currentLang] || video.badge.en;
+            const formattedDate = formatVideoDate(resolveVideoDate(video), currentLang);
 
             card.innerHTML = `
                 <div class="card-glare" aria-hidden="true"></div>
@@ -516,6 +538,7 @@
                     </div>
                     <h3>${title}</h3>
                     <p>${desc}</p>
+                    ${formattedDate ? `<time class="video-date" datetime="${resolveVideoDate(video)}">${formattedDate}</time>` : ""}
                 </div>
             `;
 

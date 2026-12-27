@@ -2,8 +2,27 @@
   "channelHandle": "nephthyaanya",
   "channelId": "UC2EuxVDjpoEd-wdEmz5nfOA",
   "subscriberCount": "4.3K+",
-  "updatedAt": "2026-12-26T21:18:54Z",
+  "updatedAt": "2026-12-27T03:57:09Z",
   "videos": [
+    {
+      "id": "jfbUi4xk8W8",
+      "url": "https://www.youtube.com/watch?v=jfbUi4xk8W8",
+      "category": "streams",
+      "badge": {
+        "en": "LATEST",
+        "id": "TERBARU"
+      },
+      "title": {
+        "en": "Where Winds Meet│Jiangnan Expansion, new main quest - Nephthya Anya Vtuber",
+        "id": "Where Winds Meet│Jiangnan Expansion, new main quest - Nephthya Anya Vtuber"
+      },
+      "description": {
+        "en": "Latest stream on Nephthya Anya Ch. [ UVER ID ].",
+        "id": "Konten terbaru di Nephthya Anya Ch. [ UVER ID ]."
+      },
+      "game": "128 views",
+      "published": "2026-12-27"
+    },
     {
       "id": "DffR_h-owbk",
       "url": "https://www.youtube.com/watch?v=DffR_h-owbk",
@@ -135,25 +154,6 @@
         "id": "Konten terbaru di Nephthya Anya Ch. [ UVER ID ]."
       },
       "game": "166 views",
-      "published": "2026-12-06"
-    },
-    {
-      "id": "bkn5ocSDgMk",
-      "url": "https://www.youtube.com/watch?v=bkn5ocSDgMk",
-      "category": "music",
-      "badge": {
-        "en": "MUSIC",
-        "id": "MUSIK"
-      },
-      "title": {
-        "en": "Karaoke│siang siang panash panash nyanyi - Nephthya Anya Vtuber",
-        "id": "Karaoke│siang siang panash panash nyanyi - Nephthya Anya Vtuber"
-      },
-      "description": {
-        "en": "Latest stream on Nephthya Anya Ch. [ UVER ID ].",
-        "id": "Konten terbaru di Nephthya Anya Ch. [ UVER ID ]."
-      },
-      "game": "214 views",
       "published": "2026-12-06"
     },
     {
